@@ -130,16 +130,16 @@ function removeOldSkill(folder: string, global: boolean): void {
   console.log(`  remove ${global ? file : relative(process.cwd(), file)} (old name)`);
 }
 
-function init(dirArg: string | undefined): void {
+function init(dirArg: string | undefined, thenServe = false): void {
   const root = resolve(dirArg ?? "protodeck");
-  console.log(`Creating prototype in ${relative(process.cwd(), root) || "."}`);
+  console.log(`${thenServe ? `${relative(process.cwd(), root) || root} does not exist. ` : ""}Creating prototype in ${relative(process.cwd(), root) || "."}`);
   for (const [rel, content] of Object.entries(TEMPLATES)) {
     if (!rel.startsWith("protodeck/")) continue;
     const p = join(root, rel.slice("protodeck/".length));
     console.log(`  ${write(p, content) ? "create" : "exists"} ${relative(process.cwd(), p)}`);
   }
   installSkill(false);
-  console.log(`\nStart it with: npx protodeck${dirArg ? " " + dirArg : ""}`);
+  if (!thenServe) console.log(`\nStart it with: npx protodeck${dirArg ? " " + dirArg : ""}`);
 }
 
 function openBrowser(url: string): void {
@@ -150,10 +150,7 @@ function openBrowser(url: string): void {
 
 async function serve(a: Args): Promise<void> {
   const root = resolve(a.dir ?? "protodeck");
-  if (!existsSync(root)) {
-    console.error(`protodeck: ${relative(process.cwd(), root) || root} does not exist. Run \`npx protodeck init\` to create it.`);
-    process.exit(1);
-  }
+  if (!existsSync(root)) init(a.dir, true);
   const preferred = a.agent ?? process.env.PROTODECK_AGENT;
   const { agents, command } = discoverAgents(preferred);
   // The agent works from the folder that contains the prototype folder (usually the project root).
