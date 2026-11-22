@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>protodeck · Design with your agent</title>
+<meta name="description" content="protodeck serves your agent's HTML screens in real device frames with Tailwind, components and live reload. Design with your agent, one command, 100% locally.">
+<meta property="og:title" content="protodeck">
+<meta property="og:description" content="Design with your agent, one command, 100% locally.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Apply the saved theme before first paint.
+  document.documentElement.classList.add("js");
+  try { const t = localStorage.getItem("protodeck-site:theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<a class="skip button-sm" href="#main">Skip to content</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand title-4" href="./" aria-current="page">
+      <svg class="logo" viewBox="0 0 100 100" width="20" height="20" aria-hidden="true"><defs><mask id="nav-m0" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="#000" stroke="#000" stroke-width="7"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/></mask><mask id="nav-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/></mask></defs><rect x="6" y="6" width="88" height="54.39" rx="12.84" fill="currentColor" fill-opacity="0.32" mask="url(#nav-m0)"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="currentColor" mask="url(#nav-m1)"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="var(--accent)"/></svg>
+      protodeck
+    </a>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <a class="nav-link title-4" href="https://github.com/ssebastianoo/protodeck#readme">Docs</a>
+    <a class="nav-link title-4" href="https://github.com/ssebastianoo/protodeck">
+      <svg viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>
+      <span class="hide-sm">GitHub</span>
+    </a>
+    <button type="button" class="nav-icon" id="themeBtn" aria-label="Switch to dark theme">
+      <svg class="sun" viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>
+      <svg class="moon" viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="heading-1 hero-title" data-enter="0">
+      Prototype every screen<br class="br-md"> on every device
+    </h1>
+    <p class="body-7 hero-sub" data-enter="1">Design with your agent, one command, 100% locally.</p>
+
+    <div class="hero-actions" data-enter="2">
+      <!-- TODO: copy the real INSTALL.md to the clipboard. For now .js-install only plays the copied state. -->
+      <button type="button" class="btn-primary button-lg js-install">
+        <span class="btn-icons" aria-hidden="true">
+          <svg class="i-copy" viewBox="0 0 256 256" width="20" height="20"><path fill="currentColor" d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>
+          <svg class="i-check" viewBox="0 0 256 256" width="20" height="20"><path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
+        </span>
+        <span class="btn-labels">
+          <span class="l-copy">Copy <span class="mono">INSTALL.md</span></span>
+          <span class="l-done" aria-hidden="true">Copied</span>
+        </span>
+      </button>
+      <p class="caption-2 hero-note">Paste it into Claude Code, Codex or any agent you run.</p>
+      <span class="sr-only" id="copyStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    <!-- Hero visual: the real gallery, captured from playground/ -->
+    <figure class="shot" data-enter="3">
+      <img class="shot-light" src="assets/gallery-light.webp" width="2880" height="1800" alt="The protodeck gallery: a Home screen shown side by side in MacBook Air, iPhone 16 Pro and Samsung Galaxy S24 frames, with the chat bar asking Claude Code to make the stats a single row on mobile.">
+      <img class="shot-dark" src="assets/gallery-dark.webp" width="2880" height="1800" alt="" aria-hidden="true">
+    </figure>
+  </section>
+
+  <section class="section" id="start" aria-labelledby="start-title">
+    <div class="start">
+      <div class="start-head" data-reveal>
+        <p class="caption-3 eyebrow">One command</p>
+        <h2 id="start-title" class="heading-3">Run it in any project</h2>
+        <p class="body-7 muted">The first run creates a <code class="mono">protodeck/</code> folder, installs the skill and opens the server. Nothing to install, nothing to configure.</p>
+      </div>
+
+      <div class="card cmd-card" data-reveal>
+        <div class="cmd">
+          <span class="cmd-text mono"><span class="cmd-p" aria-hidden="true">$</span>npx protodeck</span>
+          <button type="button" class="icon-copy js-copy" data-copy="npx protodeck" aria-label="Copy npx protodeck">
+            <span class="btn-icons" aria-hidden="true"><svg class="i-copy" viewBox="0 0 256 256" width="20" height="20"><path fill="currentColor" d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg><svg class="i-check" viewBox="0 0 256 256" width="20" height="20"><path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></span>
+          </button>
+        </div>
+        <pre class="card-body mono" aria-label="Output of the first run"><span class="o">protodeck does not exist. Creating prototype in protodeck</span>
+<span class="o">  create</span> protodeck/home/index.html
+<span class="o">  create</span> protodeck/theme.css
+<span class="o">  skill </span> .claude/skills/protodeck/SKILL.md
+<span class="o">  skill </span> .agents/skills/protodeck/SKILL.md
+
+<span class="o">  protodeck 0.1.0</span>
+<span class="a">  ➜</span> http://127.0.0.1:4321/</pre>
+      </div>
+      <p class="caption-2 muted start-note" data-reveal><code class="mono">bunx protodeck</code> works the same way.</p>
+
+      <ul class="facts facts-row" data-reveal>
+        <li><b class="title-3">No runtime dependencies</b><span class="body-6 muted">Tailwind v4 and the font ship inside the package, so it starts fast and works offline.</span></li>
+        <li><b class="title-3">Screens outside your app</b><span class="body-6 muted">Prototypes live in their own <code class="mono">protodeck/</code> folder. Your app code stays untouched.</span></li>
+        <li><b class="title-3">Live reload</b><span class="body-6 muted">Every save shows up in every frame at once.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="agents" aria-labelledby="agents-title">
+    <div class="split">
+      <div class="split-text" data-reveal>
+        <p class="caption-3 eyebrow">Your agent</p>
+        <h2 id="agents-title" class="heading-3">No subscription, use your agent</h2>
+        <ul class="agent-logos title-4" aria-label="Works with">
+          <!-- Claude and OpenAI marks from simple-icons (CC0), same as the gallery -->
+          <li><span class="agent-mark agent-claude"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></span>Claude Code</li>
+          <li><span class="agent-mark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>Codex</li>
+        </ul>
+        <p class="body-7 muted">protodeck has no plan to buy and no model of its own. The chat bar runs Claude Code, Codex or any CLI you point it at, on the account you already have.</p>
+        <ul class="facts">
+          <li><b class="title-3">Every installed agent</b><span class="body-6 muted">Pick the agent, model and reasoning level right from the chat bar.</span></li>
+          <li><b class="title-3">More than one account</b><span class="body-6 muted">Add a work or side account as a provider. It runs with its own config folder.</span></li>
+          <li><b class="title-3">Any command</b><span class="body-6 muted"><code class="mono">--agent "aider --message {prompt}"</code> runs any CLI that takes a prompt.</span></li>
+        </ul>
+      </div>
+      <figure class="card shot-card" data-reveal>
+        <img class="shot-light" src="assets/agents-light.webp" width="1688" height="830" loading="lazy" alt="The protodeck chat bar with its agent menu open: Claude Code selected, models Default, Opus, Sonnet, Haiku and Fable, and reasoning levels from Low to Max.">
+        <img class="shot-dark" src="assets/agents-dark.webp" width="1688" height="830" loading="lazy" alt="" aria-hidden="true">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="skill" aria-labelledby="skill-title">
+    <div class="split split-flip">
+      <div class="split-text" data-reveal>
+        <p class="caption-3 eyebrow">The skill</p>
+        <h2 id="skill-title" class="heading-3">Your agent already knows how to use it</h2>
+        <p class="body-7 muted">The first run installs a skill for Claude Code and Codex. Ask for a prototype and your agent knows where screens go, what is already provided and how to start the server.</p>
+        <ul class="facts">
+          <li><b class="title-3">Plain HTML screens</b><span class="body-6 muted">One folder per screen. The folder name becomes the URL.</span></li>
+          <li><b class="title-3">Components as tags</b><span class="body-6 muted">Write <code class="mono">components/card.html</code> once, use it everywhere as <code class="mono">&lt;x-card&gt;</code>.</span></li>
+          <li><b class="title-3">Already in your project</b><span class="body-6 muted">Run <code class="mono">npx protodeck skill</code> to add it to an existing repo, or <code class="mono">--global</code> for every project.</span></li>
+        </ul>
+      </div>
+
+      <div class="card file" data-reveal>
+        <div class="card-head">
+          <span class="caption-4 muted mono">.claude/skills/protodeck/SKILL.md</span>
+        </div>
+        <pre class="card-body mono"><span class="o">---</span>
+<span class="a">name:</span> protodeck
+<span class="a">description:</span> Build UI design prototypes as
+  plain HTML screens in a protodeck/ folder,
+  outside the app code, and preview them in
+  device frames with protodeck.
+<span class="o">---</span>
+
+<span class="h"># Prototyping with protodeck</span>
+
+protodeck/
+  home/index.html        <span class="o">one folder per screen</span>
+  login/index.html
+  components/button.html <span class="o">one file per component</span>
+  theme.css              <span class="o">optional Tailwind theme</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="tagline" aria-label="What protodeck does">
+    <p class="heading-2 tagline-text" id="tagline">Your agent writes plain HTML. You see every screen in real device frames, point at what looks wrong, and ask for the fix.</p>
+  </section>
+
+  <section class="section" id="source" aria-labelledby="source-title">
+    <div class="oss" data-reveal>
+      <svg class="oss-logo" viewBox="0 0 100 100" width="48" height="48" aria-hidden="true"><defs><mask id="oss-m0" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="#000" stroke="#000" stroke-width="7"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/></mask><mask id="oss-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/></mask></defs><rect x="6" y="6" width="88" height="54.39" rx="12.84" fill="currentColor" fill-opacity="0.32" mask="url(#oss-m0)"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="currentColor" mask="url(#oss-m1)"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="var(--accent)"/></svg>
+      <p class="caption-3 eyebrow">Open source</p>
+      <h2 id="source-title" class="heading-3">Free software that runs on your machine</h2>
+      <p class="body-7 muted oss-sub">protodeck is licensed under the GPL 3.0. No account, no cloud.</p>
+      <ul class="pills caption-1">
+        <li>GPL 3.0</li>
+        <li>Local only</li>
+        <li>Bring your own agent</li>
+      </ul>
+      <div class="oss-actions">
+        <button type="button" class="btn-primary button-lg js-install">
+        <span class="btn-icons" aria-hidden="true">
+          <svg class="i-copy" viewBox="0 0 256 256" width="20" height="20"><path fill="currentColor" d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>
+          <svg class="i-check" viewBox="0 0 256 256" width="20" height="20"><path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
+        </span>
+        <span class="btn-labels">
+          <span class="l-copy">Copy <span class="mono">INSTALL.md</span></span>
+          <span class="l-done" aria-hidden="true">Copied</span>
+        </span>
+      </button>
+        <a class="btn-secondary button-lg" href="https://github.com/ssebastianoo/protodeck">
+          <svg viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>
+          View the source
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a class="brand title-4" href="./">
+      <svg class="logo" viewBox="0 0 100 100" width="20" height="20" aria-hidden="true"><defs><mask id="ft-m0" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="#000" stroke="#000" stroke-width="7"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/></mask><mask id="ft-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/></mask></defs><rect x="6" y="6" width="88" height="54.39" rx="12.84" fill="currentColor" fill-opacity="0.32" mask="url(#ft-m0)"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="currentColor" mask="url(#ft-m1)"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="var(--accent)"/></svg>
+      protodeck
+    </a>
+    <p class="caption-2 muted">Free software under the GPL 3.0. Runs on your machine, talks to your agent.</p>
+    <div class="footer-links caption-1">
+      <a href="https://github.com/ssebastianoo/protodeck#readme">Docs</a>
+      <a href="https://github.com/ssebastianoo/protodeck">GitHub</a>
+      <a href="https://github.com/ssebastianoo/protodeck/blob/main/LICENSE">License</a>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
