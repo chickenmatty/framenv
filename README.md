@@ -9,7 +9,7 @@ npx framenv init     # starter framenv/ folder + agent skill
 npx framenv          # serve it at http://127.0.0.1:4321/
 ```
 
-`bunx framenv` works the same way. The package has no runtime dependencies. Tailwind v4 and the Inter font ship inside it, so everything works offline.
+`bunx framenv` works the same way. The package is on npm: [npmjs.com/package/framenv](https://www.npmjs.com/package/framenv). It has no runtime dependencies. Tailwind v4 and the Inter font ship inside it, so everything works offline.
 
 ## Folder structure
 
