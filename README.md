@@ -2,6 +2,10 @@
 
 # framenv
 
+[![npm version](https://img.shields.io/npm/v/framenv)](https://www.npmjs.com/package/framenv)
+[![npm downloads](https://img.shields.io/npm/dm/framenv)](https://www.npmjs.com/package/framenv)
+[![license](https://img.shields.io/npm/l/framenv)](LICENSE)
+
 A prototype server for coding agents. Your agent writes plain HTML screens in a `framenv/` folder, outside the app code. framenv serves them with Tailwind, components and live reload, shows every screen side by side in MacBook, iPhone and Samsung frames, and adds a chat bar that sends your instructions back to the agent.
 
 ```
