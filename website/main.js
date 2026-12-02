@@ -26,9 +26,17 @@
       copyStatus.textContent = "";
     }, 2000);
   };
-  // TODO: write INSTALL.md to the clipboard; for now this only shows the state.
+  // The install buttons copy a prompt that points the user's agent at install.md.
+  const installPrompt = "Read https://framenv.com/install.md and install framenv";
   for (const btn of document.querySelectorAll(".js-install")) {
-    btn.addEventListener("click", () => flash(btn, "INSTALL.md copied to the clipboard"));
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(installPrompt);
+        flash(btn, "Install prompt copied to the clipboard");
+      } catch {
+        copyStatus.textContent = `Copy failed. Paste this into your agent: ${installPrompt}`;
+      }
+    });
   }
   for (const btn of document.querySelectorAll(".js-copy")) {
     btn.addEventListener("click", async () => {
