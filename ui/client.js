@@ -1,16 +1,16 @@
 // Injected into every screen: live reload, scroll restore and the element picker used by the gallery.
 (() => {
   "use strict";
-  if (window.__protodeckClient) return;
-  window.__protodeckClient = true;
+  if (window.__framenvClient) return;
+  window.__framenvClient = true;
 
   let inGallery = false;
   try {
-    inGallery = window.parent !== window && !!window.parent.__protodeckGallery;
+    inGallery = window.parent !== window && !!window.parent.__framenvGallery;
   } catch {}
 
   // ---------- scroll restore across reloads ----------
-  const scrollKey = "protodeck:scroll:" + window.name + ":" + location.pathname;
+  const scrollKey = "framenv:scroll:" + window.name + ":" + location.pathname;
   try {
     const saved = sessionStorage.getItem(scrollKey);
     if (saved) {
@@ -30,15 +30,15 @@
 
   // ---------- theme (data-theme on <html> drives Tailwind's dark: variant) ----------
   // Pages that use dark: classes also get the native dark color scheme (form controls, scrollbars, canvas).
-  let theme = document.documentElement.getAttribute("data-protodeck-theme") === "dark" ? "dark" : "light";
+  let theme = document.documentElement.getAttribute("data-framenv-theme") === "dark" ? "dark" : "light";
   const paintScheme = () => {
     const root = document.documentElement;
-    if (theme === "dark" && document.querySelector('[class*="dark:"]')) root.setAttribute("data-protodeck-scheme", "dark");
-    else root.removeAttribute("data-protodeck-scheme");
+    if (theme === "dark" && document.querySelector('[class*="dark:"]')) root.setAttribute("data-framenv-scheme", "dark");
+    else root.removeAttribute("data-framenv-scheme");
   };
   const setTheme = (t) => {
     theme = t === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-protodeck-theme", theme);
+    document.documentElement.setAttribute("data-framenv-theme", theme);
     paintScheme();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintScheme, { once: true });
@@ -48,7 +48,7 @@
   if (!inGallery) {
     const mq = matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", () => setTheme(mq.matches ? "dark" : "light"));
-    const es = new EventSource("/__protodeck/events");
+    const es = new EventSource("/__framenv/events");
     let down = false;
     es.addEventListener("change", (e) => {
       const { files } = JSON.parse(e.data);
@@ -145,7 +145,7 @@
   // LastPass, Bitwarden). They are stripped again from the HTML sent to the agent, so they never
   // end up in the screen files.
   const AF_ATTRS = { autocomplete: "off", "data-1p-ignore": "", "data-lpignore": "true", "data-bwignore": "", "data-form-type": "other" };
-  const AF_MARK = "data-protodeck-af";
+  const AF_MARK = "data-framenv-af";
   const FIELDS = "form, input, textarea, select";
   function quietField(el) {
     if (el.hasAttribute(AF_MARK)) return;
@@ -183,7 +183,7 @@
 
   function box(color, fill) {
     const b = document.createElement("div");
-    b.setAttribute("data-protodeck-overlay", "");
+    b.setAttribute("data-framenv-overlay", "");
     Object.assign(b.style, {
       position: "fixed",
       pointerEvents: "none",
@@ -213,7 +213,7 @@
   let hovered = null;
   let selected = null;
 
-  const validTarget = (t) => t && t.nodeType === 1 && t !== document.documentElement && !t.hasAttribute("data-protodeck-overlay");
+  const validTarget = (t) => t && t.nodeType === 1 && t !== document.documentElement && !t.hasAttribute("data-framenv-overlay");
 
   document.addEventListener(
     "mousemove",
@@ -239,7 +239,7 @@
     "pointerdown",
     (e) => {
       if (picking) return swallow(e);
-      send({ type: "protodeck:focus" });
+      send({ type: "framenv:focus" });
     },
     true
   );
@@ -253,7 +253,7 @@
       if (e.shiftKey || !hasMenu) return;
       e.preventDefault();
       if (picking) return;
-      send({ type: "protodeck:contextmenu", x: e.clientX, y: e.clientY });
+      send({ type: "framenv:contextmenu", x: e.clientX, y: e.clientY });
     },
     true
   );
@@ -267,7 +267,7 @@
       if (!validTarget(t)) return;
       selected = t;
       place(selectBox, selected);
-      send({ type: "protodeck:picked", ...describe(t) });
+      send({ type: "framenv:picked", ...describe(t) });
     },
     true
   );
@@ -275,11 +275,11 @@
   document.addEventListener(
     "keydown",
     (e) => {
-      if (e.key === "Escape" && picking) send({ type: "protodeck:cancel" });
+      if (e.key === "Escape" && picking) send({ type: "framenv:cancel" });
       // Canvas zoom shortcuts work while a frame has focus too.
       if ((e.metaKey || e.ctrlKey) && !e.altKey && ["=", "+", "-", "_", "0"].includes(e.key)) {
         e.preventDefault();
-        send({ type: "protodeck:key", key: e.key, mod: true });
+        send({ type: "framenv:key", key: e.key, mod: true });
       }
     },
     true
@@ -292,7 +292,7 @@
     (e) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      if (!gesturing) send({ type: "protodeck:zoom", deltaY: e.deltaY, deltaMode: e.deltaMode, x: e.clientX, y: e.clientY });
+      if (!gesturing) send({ type: "framenv:zoom", deltaY: e.deltaY, deltaMode: e.deltaMode, x: e.clientX, y: e.clientY });
     },
     { passive: false }
   );
@@ -301,7 +301,7 @@
     window.addEventListener("gesture" + phase, (e) => {
       e.preventDefault();
       gesturing = phase !== "end";
-      send({ type: "protodeck:gesture", phase, scale: e.scale, x: e.clientX, y: e.clientY });
+      send({ type: "framenv:gesture", phase, scale: e.scale, x: e.clientX, y: e.clientY });
     });
 
   const follow = () => {
@@ -316,17 +316,17 @@
   window.addEventListener("message", (e) => {
     if (e.source !== parent || e.origin !== location.origin || !e.data) return;
     const d = e.data;
-    if (d.type === "protodeck:pick") {
+    if (d.type === "framenv:pick") {
       picking = !!d.on;
       document.documentElement.style.cursor = picking ? "crosshair" : "";
       if (!picking) {
         hovered = null;
         place(hoverBox, null);
       }
-    } else if (d.type === "protodeck:theme") {
+    } else if (d.type === "framenv:theme") {
       setTheme(d.theme);
       if (d.menu) hasMenu = true;
-    } else if (d.type === "protodeck:highlight") {
+    } else if (d.type === "framenv:highlight") {
       if (!d.selector) {
         selected = null;
         return place(selectBox, null);
@@ -337,11 +337,11 @@
       } catch {}
       selected = node;
       place(selectBox, node);
-      send(node ? { type: "protodeck:refresh", ...describe(node) } : { type: "protodeck:refresh", missing: true });
+      send(node ? { type: "framenv:refresh", ...describe(node) } : { type: "framenv:refresh", missing: true });
     }
   });
 
-  const ready = () => send({ type: "protodeck:ready" });
+  const ready = () => send({ type: "framenv:ready" });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready, { once: true });
   else ready();
 })();

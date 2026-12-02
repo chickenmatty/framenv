@@ -1,5 +1,5 @@
 // Export dialog: renders screens in hidden frames and saves them as HTML pages or PNG images.
-// Several files are saved as one .zip. gallery.js opens it through window.__protodeckExport.
+// Several files are saved as one .zip. gallery.js opens it through window.__framenvExport.
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -8,14 +8,14 @@
   const prefs = (() => {
     const d = { html: false, png: true, scale: 2, fullPage: false };
     try {
-      return { ...d, ...JSON.parse(localStorage.getItem("protodeck:export") || "{}") };
+      return { ...d, ...JSON.parse(localStorage.getItem("framenv:export") || "{}") };
     } catch {
       return d;
     }
   })();
   const savePrefs = () => {
     try {
-      localStorage.setItem("protodeck:export", JSON.stringify(prefs));
+      localStorage.setItem("framenv:export", JSON.stringify(prefs));
     } catch {}
   };
 
@@ -263,7 +263,7 @@
       }),
     );
     await inlineStyleAttrs(clone, doc.baseURI);
-    for (const n of clone.querySelectorAll("script, noscript, link, style, picture > source, [data-protodeck-overlay]")) n.remove();
+    for (const n of clone.querySelectorAll("script, noscript, link, style, picture > source, [data-framenv-overlay]")) n.remove();
 
     let head = clone.querySelector("head");
     if (!head) clone.prepend((head = doc.createElement("head")));
@@ -291,7 +291,7 @@
     const view = doc.defaultView;
     let bg = doc.body ? view.getComputedStyle(doc.body).backgroundColor : "";
     if (transparent(bg)) bg = view.getComputedStyle(live).backgroundColor;
-    if (transparent(bg)) bg = live.getAttribute("data-protodeck-scheme") === "dark" ? "#121212" : "#ffffff";
+    if (transparent(bg)) bg = live.getAttribute("data-framenv-scheme") === "dark" ? "#121212" : "#ffffff";
     const draw = () => {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -323,8 +323,8 @@
     const sourceStyles = new Set([...out.querySelectorAll("style")].map((s) => s.textContent));
     const css = await collectCss(doc, (n) => n && n.tagName === "STYLE" && sourceStyles.has(n.textContent));
 
-    for (const n of out.querySelectorAll('link[rel~="stylesheet"], style[type="text/tailwindcss"], script[src^="/__protodeck/"]')) n.remove();
-    for (const n of out.querySelectorAll("script:not([src])")) if (n.textContent.includes("__protodeckTheme")) n.remove();
+    for (const n of out.querySelectorAll('link[rel~="stylesheet"], style[type="text/tailwindcss"], script[src^="/__framenv/"]')) n.remove();
+    for (const n of out.querySelectorAll("script:not([src])")) if (n.textContent.includes("__framenvTheme")) n.remove();
     // The screen's own <style> tags stay in place, but their url() references are inlined too.
     await Promise.all([...out.querySelectorAll("style")].map(async (n) => (n.textContent = await inlineCssUrls(n.textContent, base))));
 
@@ -374,9 +374,9 @@
     for (const m of markers) m.remove();
 
     const root = out.documentElement;
-    root.setAttribute("data-protodeck-theme", theme);
-    const scheme = doc.documentElement.getAttribute("data-protodeck-scheme");
-    if (scheme) root.setAttribute("data-protodeck-scheme", scheme);
+    root.setAttribute("data-framenv-theme", theme);
+    const scheme = doc.documentElement.getAttribute("data-framenv-scheme");
+    if (scheme) root.setAttribute("data-framenv-scheme", scheme);
     return new TextEncoder().encode("<!doctype html>\n" + root.outerHTML + "\n");
   }
 
@@ -470,7 +470,7 @@
       download(new Blob([f.data], { type: f.name.endsWith(".png") ? "image/png" : "text/html" }), f.name);
       return f.name;
     }
-    const name = `protodeck-export-${new Date().toISOString().slice(0, 10)}.zip`;
+    const name = `framenv-export-${new Date().toISOString().slice(0, 10)}.zip`;
     download(zip(files), name);
     return name;
   }
@@ -670,7 +670,7 @@
     });
   }
 
-  window.__protodeckExport = { open, exportFrame };
+  window.__framenvExport = { open, exportFrame };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();

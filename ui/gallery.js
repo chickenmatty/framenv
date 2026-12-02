@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const BOOT = window.__protodeckGallery;
+  const BOOT = window.__framenvGallery;
   const $ = (id) => document.getElementById(id);
 
   const BUILTIN_DEVICES = [
@@ -16,7 +16,7 @@
   const store = {
     get(k, d) {
       try {
-        const v = localStorage.getItem("protodeck:" + k);
+        const v = localStorage.getItem("framenv:" + k);
         return v == null ? d : JSON.parse(v);
       } catch {
         return d;
@@ -24,7 +24,7 @@
     },
     set(k, v) {
       try {
-        localStorage.setItem("protodeck:" + k, JSON.stringify(v));
+        localStorage.setItem("framenv:" + k, JSON.stringify(v));
       } catch {}
     },
   };
@@ -87,7 +87,7 @@
     wrap.style.height = device.h + "px";
     const frame = el("iframe", "", {
       src: "/" + screen.path,
-      name: "protodeck-" + device.id,
+      name: "framenv-" + device.id,
       width: device.w,
       height: device.h,
       loading: "lazy",
@@ -168,7 +168,7 @@
     fig.append(sizer, cap);
     state.frames.set(frame, { screen: screen.path, device: device.id, figure: fig });
     fig.addEventListener("click", () => setCurrent(screen.path, device.id));
-    // Right-clicks inside the frame arrive as protodeck:contextmenu; this covers the bezel and caption.
+    // Right-clicks inside the frame arrive as framenv:contextmenu; this covers the bezel and caption.
     fig.addEventListener("contextmenu", (e) => {
       if (e.shiftKey) return;
       e.preventDefault();
@@ -265,7 +265,7 @@
     for (const name of state.components) {
       const card = el("div", "component-card");
       card.dataset.name = name;
-      const f = el("iframe", "", { src: `/__protodeck/component?name=${encodeURIComponent(name)}`, loading: "lazy", title: name });
+      const f = el("iframe", "", { src: `/__framenv/component?name=${encodeURIComponent(name)}`, loading: "lazy", title: name });
       const label = el("div");
       label.textContent = `<x-${name}>`;
       card.append(f, label);
@@ -537,13 +537,13 @@
     state.picking = on;
     $("pick").setAttribute("aria-pressed", String(on));
     document.body.classList.toggle("picking", on);
-    for (const f of state.frames.keys()) post(f, { type: "protodeck:pick", on });
+    for (const f of state.frames.keys()) post(f, { type: "framenv:pick", on });
   }
 
   function clearSelection() {
     if (!state.selection) return;
     const f = frameFor(state.selection.screen, state.selection.device);
-    if (f) post(f, { type: "protodeck:highlight", selector: null });
+    if (f) post(f, { type: "framenv:highlight", selector: null });
     state.selection = null;
     paintSelection();
   }
@@ -560,7 +560,7 @@
   window.addEventListener("message", (e) => {
     if (e.origin !== location.origin || !e.data || typeof e.data.type !== "string") return;
     // Zoom input comes from screen and component frames alike.
-    if (e.data.type === "protodeck:zoom" || e.data.type === "protodeck:key" || e.data.type === "protodeck:gesture") {
+    if (e.data.type === "framenv:zoom" || e.data.type === "framenv:key" || e.data.type === "framenv:gesture") {
       const src = [...document.querySelectorAll("iframe")].find((f) => f.contentWindow === e.source);
       if (src) onFrameZoom(src, e.data);
       return;
@@ -570,34 +570,34 @@
     const info = state.frames.get(frame);
     const d = e.data;
     switch (d.type) {
-      case "protodeck:ready":
+      case "framenv:ready":
         // menu: this frame's right-clicks open the gallery's frame menu (component frames have none).
-        post(frame, { type: "protodeck:theme", theme: currentTheme(), menu: true });
-        if (state.picking) post(frame, { type: "protodeck:pick", on: true });
+        post(frame, { type: "framenv:theme", theme: currentTheme(), menu: true });
+        if (state.picking) post(frame, { type: "framenv:pick", on: true });
         if (state.selection && state.selection.screen === info.screen && state.selection.device === info.device)
-          post(frame, { type: "protodeck:highlight", selector: state.selection.selector });
+          post(frame, { type: "framenv:highlight", selector: state.selection.selector });
         break;
-      case "protodeck:focus":
+      case "framenv:focus":
         setCurrent(info.screen, info.device);
         break;
-      case "protodeck:picked":
+      case "framenv:picked":
         setCurrent(info.screen, info.device);
         state.selection = { screen: info.screen, device: info.device, selector: d.selector, html: d.html, components: d.components, label: d.label };
         paintSelection();
         setPicking(false);
         $("input").focus();
         break;
-      case "protodeck:refresh":
+      case "framenv:refresh":
         if (state.selection && state.selection.screen === info.screen && state.selection.device === info.device) {
           if (d.missing) clearSelection();
           else Object.assign(state.selection, { html: d.html, components: d.components, label: d.label });
           paintSelection();
         }
         break;
-      case "protodeck:cancel":
+      case "framenv:cancel":
         setPicking(false);
         break;
-      case "protodeck:contextmenu": {
+      case "framenv:contextmenu": {
         // Frame coordinates are in the frame's own pixels; the frame is scaled on the canvas.
         const r = frame.getBoundingClientRect();
         const s = frame.offsetWidth ? r.width / frame.offsetWidth : 1;
@@ -641,7 +641,7 @@
       menu.appendChild(b);
       return b;
     };
-    const job = (format) => () => window.__protodeckExport.exportFrame({ screen, device, format, theme: currentTheme() });
+    const job = (format) => () => window.__framenvExport.exportFrame({ screen, device, format, theme: currentTheme() });
     const first = item("png", "Download PNG", `${device.w}×${device.h}`, job("png"));
     item("html", "Download HTML", "", job("html"));
     menu.appendChild(el("div", "sep"));
@@ -710,7 +710,7 @@
   }
 
   function connect() {
-    const es = new EventSource("/__protodeck/events");
+    const es = new EventSource("/__framenv/events");
     es.addEventListener("change", (e) => {
       const data = JSON.parse(e.data);
       state.screens = data.screens;
@@ -745,8 +745,8 @@
 
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
-    window.__protodeckTheme = t;
-    for (const f of document.querySelectorAll("iframe")) post(f, { type: "protodeck:theme", theme: t });
+    window.__framenvTheme = t;
+    for (const f of document.querySelectorAll("iframe")) post(f, { type: "framenv:theme", theme: t });
     const btn = $("themeBtn");
     const label = t === "dark" ? "Switch to light mode" : "Switch to dark mode";
     btn.title = label;
@@ -847,8 +847,8 @@
     const k = frame.offsetWidth ? r.width / frame.offsetWidth : 1;
     const x = r.left + (Number(d.x) || 0) * k;
     const y = r.top + (Number(d.y) || 0) * k;
-    if (d.type === "protodeck:key") zoomKey(d.key);
-    else if (d.type === "protodeck:gesture") gestureZoom(d.phase, Number(d.scale) || 1, x, y);
+    if (d.type === "framenv:key") zoomKey(d.key);
+    else if (d.type === "framenv:gesture") gestureZoom(d.phase, Number(d.scale) || 1, x, y);
     else if (!gesture.active) wheelZoom(Number(d.deltaY) || 0, Number(d.deltaMode) || 0, x, y);
   }
 
@@ -1022,7 +1022,7 @@
   }
 
   // ---------- agent and model picker ----------
-  // Mutable: providers from .protodeck/config.json can be added or removed while the gallery is open.
+  // Mutable: providers from .framenv/config.json can be added or removed while the gallery is open.
   const AGENTS = BOOT.agents || [];
   const EFFORT_LABELS = { minimal: "Minimal", low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max", ultra: "Ultra" };
   const effortLabel = (e) => (e ? EFFORT_LABELS[e] || e[0].toUpperCase() + e.slice(1) : "Default");
@@ -1199,7 +1199,7 @@
     }
   }
 
-  // ---------- providers (.protodeck/config.json) ----------
+  // ---------- providers (.framenv/config.json) ----------
   // Lucide "settings" (ISC).
   const GEAR =
     '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1217,7 +1217,7 @@
     if (open) {
       prov.error = "";
       try {
-        const data = await fetch("/__protodeck/config").then((r) => r.json());
+        const data = await fetch("/__framenv/config").then((r) => r.json());
         prov.config = data.config;
         setAgents(data.agents);
         prov.scope = prov.config.active; // null: nothing saved yet, so ask where to save
@@ -1273,7 +1273,7 @@
     // Nothing saved anywhere yet: ask where the file should go before showing the editor.
     if (!prov.scope) {
       add(body, "p", "settings-intro", {
-        textContent: "Add another account or config folder for Claude Code or Codex, e.g. a work account in ~/.claude-work. Where should protodeck save it?",
+        textContent: "Add another account or config folder for Claude Code or Codex, e.g. a work account in ~/.claude-work. Where should framenv save it?",
       });
       for (const scope of ["local", "global"]) {
         const b = add(body, "button", "scope-option", { type: "button" });
@@ -1424,9 +1424,9 @@
   }
 
   async function api(path, body) {
-    const res = await fetch("/__protodeck/" + path, {
+    const res = await fetch("/__framenv/" + path, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-protodeck-token": BOOT.token },
+      headers: { "content-type": "application/json", "x-framenv-token": BOOT.token },
       body: JSON.stringify(body || {}),
     });
     const data = await res.json().catch(() => ({}));
@@ -1468,7 +1468,7 @@
 
   // ---------- boot ----------
   async function loadState(silent) {
-    const data = await fetch("/__protodeck/state").then((r) => r.json());
+    const data = await fetch("/__framenv/state").then((r) => r.json());
     state.screens = data.screens;
     state.components = data.components;
     $("emptyPath").textContent = `${data.root}/home/index.html`;
@@ -1488,7 +1488,7 @@
     initFrameMenu();
     $("exportBtn").addEventListener("click", () => {
       openPicker(null);
-      window.__protodeckExport.open({
+      window.__framenvExport.open({
         screens: state.screens,
         selectedRoutes: visibleScreens().map((s) => s.path),
         devices: DEVICES,

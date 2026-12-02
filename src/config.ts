@@ -1,9 +1,9 @@
-// User settings in `.protodeck/config.json`: extra agent providers, such as a second Claude account.
+// User settings in `.framenv/config.json`: extra agent providers, such as a second Claude account.
 import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
-/** `local` is `<project>/.protodeck/config.json`, `global` is `~/.protodeck/config.json`. */
+/** `local` is `<project>/.framenv/config.json`, `global` is `~/.framenv/config.json`. */
 export type Scope = "local" | "global";
 
 export interface Provider {
@@ -31,7 +31,7 @@ export interface ConfigState {
 
 /** os.homedir() is %USERPROFILE% on Windows and $HOME elsewhere. */
 export function configPath(scope: Scope, projectDir: string): string {
-  return join(scopeBase(scope, projectDir), ".protodeck", "config.json");
+  return join(scopeBase(scope, projectDir), ".framenv", "config.json");
 }
 
 /** Folder that relative paths in a scope's file resolve against. */

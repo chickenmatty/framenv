@@ -21,7 +21,7 @@ export interface AgentInfo {
   kind: AgentKind;
   label: string;
   models: ModelInfo[];
-  /** Set for providers from `.protodeck/config.json`. */
+  /** Set for providers from `.framenv/config.json`. */
   provider?: { name: string; configDir: string };
 }
 
@@ -55,7 +55,7 @@ export interface AgentOptions {
   /** Extra args appended to the claude/codex command line. */
   extraArgs?: string[];
   cwd: string;
-  /** Prototype folder relative to cwd, e.g. `protodeck`. */
+  /** Prototype folder relative to cwd, e.g. `framenv`. */
   protoRel: string;
 }
 
@@ -148,7 +148,7 @@ export function splitArgs(cmd: string): string[] {
 
 export function buildPrompt(ctx: ChatContext, protoRel: string): string {
   const lines = [
-    "You are editing an HTML design prototype through the protodeck prototype server.",
+    "You are editing an HTML design prototype through the framenv prototype server.",
     `The prototype lives in ${protoRel}/: one folder per screen with an index.html, and reusable components in ${protoRel}/components/<name>.html used as <x-name attr="..."> tags (fill with {{attr}} / {{attr | default}}, children go into <slot></slot>).`,
     "Tailwind CSS v4, a CSS reset, the Inter font and live reload are injected automatically: never add <script>, <link> or CDN imports for them, and do not start or restart the server. Tailwind's dark: variant follows the gallery's light/dark toggle.",
     `Only edit files inside ${protoRel}/. The browser reloads by itself when you save.`,
@@ -326,7 +326,7 @@ export class AgentRunner {
   }
 
   private env(agent: AgentInfo): NodeJS.ProcessEnv {
-    const env: NodeJS.ProcessEnv = { ...process.env, PROTODECK: "1" };
+    const env: NodeJS.ProcessEnv = { ...process.env, FRAMENV: "1" };
     const dir = this.opts.dirs?.[agent.id];
     if (dir && agent.kind !== "custom") env[CONFIG_ENV[agent.kind]] = dir;
     return env;

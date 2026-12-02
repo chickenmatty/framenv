@@ -112,7 +112,7 @@ export function expandComponents(src: string, load: ComponentLoader, depth = 0):
     let replacement: string;
     if (template === undefined) {
       replacement =
-        `<div data-protodeck-missing="${escapeHtml(name)}" style="border:1px dashed #e11d48;color:#e11d48;padding:6px 10px;font:12px/1.4 ui-monospace,monospace;border-radius:6px">` +
+        `<div data-framenv-missing="${escapeHtml(name)}" style="border:1px dashed #e11d48;color:#e11d48;padding:6px 10px;font:12px/1.4 ui-monospace,monospace;border-radius:6px">` +
         `Unknown component &lt;x-${escapeHtml(name)}&gt;: create components/${escapeHtml(name)}.html</div>`;
     } else {
       const filled = fillTemplate(template, tag.attrs, expandComponents(children, load, depth + 1));
@@ -131,13 +131,13 @@ export interface InjectOptions {
 }
 
 /**
- * Sets data-protodeck-theme on <html> before first paint, so `dark:` utilities apply without a flash.
+ * Sets data-framenv-theme on <html> before first paint, so `dark:` utilities apply without a flash.
  * Inside the gallery it follows the gallery's theme toggle, otherwise the system setting.
  */
 const THEME_SCRIPT =
-  `<script>(function(){var t;try{if(window.parent!==window)t=window.parent.__protodeckTheme}catch(e){}` +
+  `<script>(function(){var t;try{if(window.parent!==window)t=window.parent.__framenvTheme}catch(e){}` +
   `if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";` +
-  `document.documentElement.setAttribute("data-protodeck-theme",t)})()</script>`;
+  `document.documentElement.setAttribute("data-framenv-theme",t)})()</script>`;
 
 /** Builds the tags injected at the top of every screen's <head>. */
 export function headTags(opts: InjectOptions): string {
@@ -145,13 +145,13 @@ export function headTags(opts: InjectOptions): string {
   const theme = opts.theme ? `\n<style type="text/tailwindcss">\n${opts.theme}\n</style>` : "";
   return (
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<link rel="stylesheet" href="/__protodeck/base.css?v=${v}">` +
-    `<script src="/__protodeck/tailwind.js?v=${v}"></script>` +
-    `<style type="text/tailwindcss">@theme { --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif; }\n@custom-variant dark (&:where([data-protodeck-theme=dark], [data-protodeck-theme=dark] *, .dark, .dark *));</style>` +
-    `<style>:where(html[data-protodeck-scheme=dark]){color-scheme:dark;background-color:Canvas}</style>` +
+    `<link rel="stylesheet" href="/__framenv/base.css?v=${v}">` +
+    `<script src="/__framenv/tailwind.js?v=${v}"></script>` +
+    `<style type="text/tailwindcss">@theme { --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif; }\n@custom-variant dark (&:where([data-framenv-theme=dark], [data-framenv-theme=dark] *, .dark, .dark *));</style>` +
+    `<style>:where(html[data-framenv-scheme=dark]){color-scheme:dark;background-color:Canvas}</style>` +
     THEME_SCRIPT +
     theme +
-    `<script src="/__protodeck/client.js?v=${v}" defer></script>`
+    `<script src="/__framenv/client.js?v=${v}" defer></script>`
   );
 }
 

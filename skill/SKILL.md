@@ -1,16 +1,16 @@
 ---
-name: protodeck
-description: Build UI design prototypes as plain HTML screens in a protodeck/ folder, outside the app code, and preview them in device frames with protodeck. Use when asked to prototype, mock up, sketch or explore the design of screens, flows or components.
+name: framenv
+description: Build UI design prototypes as plain HTML screens in a framenv/ folder, outside the app code, and preview them in device frames with framenv. Use when asked to prototype, mock up, sketch or explore the design of screens, flows or components.
 ---
 
-# Prototyping with protodeck
+# Prototyping with framenv
 
-Design work happens in a standalone `protodeck/` folder at the project root. Do not read or change the app's source code for prototyping unless the user asks you to match something specific in it.
+Design work happens in a standalone `framenv/` folder at the project root. Do not read or change the app's source code for prototyping unless the user asks you to match something specific in it.
 
 ## Folder structure
 
 ```
-protodeck/
+framenv/
   home/index.html          one folder per screen, each with its own index.html
   login/index.html
   checkout/index.html
@@ -19,7 +19,7 @@ protodeck/
   theme.css                optional Tailwind v4 theme (@theme { ... })
 ```
 
-- Folder names become URLs: `protodeck/login/index.html` is served at `/login/`. Nested folders work (`settings/profile/index.html`).
+- Folder names become URLs: `framenv/login/index.html` is served at `/login/`. Nested folders work (`settings/profile/index.html`).
 - Folders starting with `_` or `.` are ignored. Images and other assets can sit next to the screens and be linked relatively.
 
 ## What is already provided
@@ -29,7 +29,7 @@ The server injects these into every screen, so **never add them yourself**:
 - Tailwind CSS v4 (bundled, works offline). Use utility classes directly.
 - A base reset and the Inter font (`font-sans`).
 - Live reload: saved files appear in the browser immediately.
-- Dark mode: the gallery's light/dark toggle sets `data-protodeck-theme` on `<html>`, and Tailwind's `dark:` variant follows it. Add `dark:` classes when a design should support both themes.
+- Dark mode: the gallery's light/dark toggle sets `data-framenv-theme` on `<html>`, and Tailwind's `dark:` variant follows it. Add `dark:` classes when a design should support both themes.
 - `<meta charset>` and the viewport meta tag.
 
 No `<script src=...tailwind...>`, no `<link>` to fonts or CDNs, no build step, no npm installs. A screen file can be just the body content:
@@ -43,14 +43,14 @@ No `<script src=...tailwind...>`, no `<link>` to fonts or CDNs, no build step, n
 </main>
 ```
 
-Put design tokens in `protodeck/theme.css` as Tailwind v4 theme CSS, for example `@theme { --color-brand: #4f46e5; }`, then use `bg-brand`.
+Put design tokens in `framenv/theme.css` as Tailwind v4 theme CSS, for example `@theme { --color-brand: #4f46e5; }`, then use `bg-brand`.
 
 ## Providers (agent accounts)
 
-If the user asks to add another Claude Code or Codex account or config folder for protodeck's chat bar, ask whether it should apply to this project only or to all projects, then edit the matching file:
+If the user asks to add another Claude Code or Codex account or config folder for framenv's chat bar, ask whether it should apply to this project only or to all projects, then edit the matching file:
 
-- This project: `.protodeck/config.json` next to the `protodeck/` folder. It takes precedence when it exists.
-- All projects: `~/.protodeck/config.json` (`%USERPROFILE%\.protodeck\config.json` on Windows). It is used only when the project has no file of its own.
+- This project: `.framenv/config.json` next to the `framenv/` folder. It takes precedence when it exists.
+- All projects: `~/.framenv/config.json` (`%USERPROFILE%\.framenv\config.json` on Windows). It is used only when the project has no file of its own.
 
 ```json
 { "providers": [{ "name": "Work", "agent": "claude", "configDir": "~/.claude-work" }] }
@@ -60,7 +60,7 @@ If the user asks to add another Claude Code or Codex account or config folder fo
 
 ## Components
 
-`protodeck/components/<name>.html` is used as `<x-<name>>` in any screen or other component. Do not import components.
+`framenv/components/<name>.html` is used as `<x-<name>>` in any screen or other component. Do not import components.
 
 - Attributes become parameters: `{{label}}`, with a fallback `{{label | Continue}}`.
 - Children go where the component has `<slot></slot>`.
@@ -80,18 +80,18 @@ Extract a component as soon as a piece of UI repeats across screens. An unknown 
 Start it once, in the background, from the project root:
 
 ```
-npx protodeck
+npx framenv
 ```
 
-(`bunx protodeck` works too.) It prints a URL, by default http://127.0.0.1:4321/. Tell the user to open it: every screen is shown side by side in MacBook, iPhone and Samsung frames, with a chat bar at the bottom that sends instructions back to an agent. If the server is already running, do not start a second one: saving files is enough. Run `npx protodeck init` first if `protodeck/` does not exist yet.
+(`bunx framenv` works too.) It prints a URL, by default http://127.0.0.1:4321/. Tell the user to open it: every screen is shown side by side in MacBook, iPhone and Samsung frames, with a chat bar at the bottom that sends instructions back to an agent. If the server is already running, do not start a second one: saving files is enough. Run `npx framenv init` first if `framenv/` does not exist yet.
 
 ## Ending your reply
 
-Make the protodeck URL the very last thing in your final message, after the summary of what you changed, so the user can click straight through. Use the URL the server actually printed (the port can differ from 4321) and put it on its own line as a short, clean call to action. Add the screen's path when one screen is the point of the change, and never wrap the URL in a code block or backticks, so it stays clickable. For example:
+Make the framenv URL the very last thing in your final message, after the summary of what you changed, so the user can click straight through. Use the URL the server actually printed (the port can differ from 4321) and put it on its own line as a short, clean call to action. Add the screen's path when one screen is the point of the change, and never wrap the URL in a code block or backticks, so it stays clickable. For example:
 
-**Open protodeck →** http://127.0.0.1:4321/
+**Open framenv →** http://127.0.0.1:4321/
 
-Skip this when the request came from the protodeck chat bar, because the user is already looking at it.
+Skip this when the request came from the framenv chat bar, because the user is already looking at it.
 
 ## Working style
 
@@ -99,4 +99,4 @@ Skip this when the request came from the protodeck chat bar, because the user is
 - Use realistic content, not lorem ipsum. Give each screen a `<title>`; the gallery uses it as the screen name.
 - Link screens to each other with normal links (`<a href="/checkout/">`) so flows can be clicked through.
 - Keep JavaScript minimal and inline, only for interactions that matter to the design.
-- When a request comes from the protodeck chat bar, it includes the current screen, the device frame and the selected element. Edit the file that renders that element: if it comes from a component, edit the component file.
+- When a request comes from the framenv chat bar, it includes the current screen, the device frame and the selected element. Edit the file that renders that element: if it comes from a component, edit the component file.

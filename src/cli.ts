@@ -6,13 +6,13 @@ import { ProtoServer } from "./server.js";
 import { discoverAgents, splitArgs } from "./agent.js";
 import { listServers, register, stopServer } from "./registry.js";
 
-const HELP = `protodeck ${VERSION}: prototype server for coding agents
+const HELP = `framenv ${VERSION}: prototype server for coding agents
 
 Usage
-  protodeck [dir]              Serve the prototype folder (default: ./protodeck)
-  protodeck init [dir]         Create a starter prototype folder and install the agent skill
-  protodeck skill [--global]   Install the agent skill (.claude/skills and .agents/skills)
-  protodeck kill [port]        Stop protodeck servers left running in the background
+  framenv [dir]              Serve the prototype folder (default: ./framenv)
+  framenv init [dir]         Create a starter prototype folder and install the agent skill
+  framenv skill [--global]   Install the agent skill (.claude/skills and .agents/skills)
+  framenv kill [port]        Stop framenv servers left running in the background
 
 Options
   -p, --port <n>        Port (default 4321, the next free one is used if taken)
@@ -22,7 +22,7 @@ Options
                         models can be switched from the chat bar.
   --agent-args <args>   Extra arguments for claude/codex, e.g. "--max-turns 20"
                         More accounts (e.g. a second Claude config folder) are set from the gear in the
-                        agent selector and saved in .protodeck/config.json or ~/.protodeck/config.json.
+                        agent selector and saved in .framenv/config.json or ~/.framenv/config.json.
   -o, --open            Open the browser
   -v, --version         Print the version
   -h, --help            Show this help
@@ -92,7 +92,7 @@ function parseArgs(argv: string[]): Args {
 }
 
 function fail(msg: string): never {
-  console.error(`protodeck: ${msg}\n\n${HELP}`);
+  console.error(`framenv: ${msg}\n\n${HELP}`);
   process.exit(1);
 }
 
@@ -106,14 +106,14 @@ function write(path: string, content: string, force = false): boolean {
 function installSkill(global: boolean): void {
   const base = global ? (process.env.HOME ?? process.env.USERPROFILE ?? ".") : process.cwd();
   for (const dir of [".claude/skills", ".agents/skills"]) {
-    const p = join(base, dir, "protodeck", "SKILL.md");
+    const p = join(base, dir, "framenv", "SKILL.md");
     write(p, TEXT["SKILL.md"], true);
     console.log(`  skill  ${global ? p : relative(process.cwd(), p)}`);
     removeOldSkill(join(base, dir, "prototype"), global);
   }
 }
 
-/** Older versions installed the skill as `prototype`. Removes that copy when protodeck wrote it. */
+/** Older versions installed the skill as `prototype`. Removes that copy when framenv wrote it. */
 function removeOldSkill(folder: string, global: boolean): void {
   const file = join(folder, "SKILL.md");
   let text: string;
@@ -122,7 +122,7 @@ function removeOldSkill(folder: string, global: boolean): void {
   } catch {
     return;
   }
-  if (!/^---\s*\nname: prototype\s*\n/.test(text) || !text.includes("protodeck")) return;
+  if (!/^---\s*\nname: prototype\s*\n/.test(text) || !text.includes("framenv")) return;
   rmSync(file, { force: true });
   try {
     rmdirSync(folder); // only when nothing else is in it
@@ -131,15 +131,15 @@ function removeOldSkill(folder: string, global: boolean): void {
 }
 
 function init(dirArg: string | undefined, thenServe = false): void {
-  const root = resolve(dirArg ?? "protodeck");
+  const root = resolve(dirArg ?? "framenv");
   console.log(`${thenServe ? `${relative(process.cwd(), root) || root} does not exist. ` : ""}Creating prototype in ${relative(process.cwd(), root) || "."}`);
   for (const [rel, content] of Object.entries(TEMPLATES)) {
-    if (!rel.startsWith("protodeck/")) continue;
-    const p = join(root, rel.slice("protodeck/".length));
+    if (!rel.startsWith("framenv/")) continue;
+    const p = join(root, rel.slice("framenv/".length));
     console.log(`  ${write(p, content) ? "create" : "exists"} ${relative(process.cwd(), p)}`);
   }
   installSkill(false);
-  if (!thenServe) console.log(`\nStart it with: npx protodeck${dirArg ? " " + dirArg : ""}`);
+  if (!thenServe) console.log(`\nStart it with: npx framenv${dirArg ? " " + dirArg : ""}`);
 }
 
 function openBrowser(url: string): void {
@@ -149,9 +149,9 @@ function openBrowser(url: string): void {
 }
 
 async function serve(a: Args): Promise<void> {
-  const root = resolve(a.dir ?? "protodeck");
+  const root = resolve(a.dir ?? "framenv");
   if (!existsSync(root)) init(a.dir, true);
-  const preferred = a.agent ?? process.env.PROTODECK_AGENT;
+  const preferred = a.agent ?? process.env.FRAMENV_AGENT;
   const { agents, command } = discoverAgents(preferred);
   // The agent works from the folder that contains the prototype folder (usually the project root).
   const cwd = dirname(root);
@@ -166,7 +166,7 @@ async function serve(a: Args): Promise<void> {
   const unregister = register({ pid: process.pid, port, host: a.host, root, startedAt: Date.now() });
   process.on("exit", unregister);
   const url = `http://${a.host === "0.0.0.0" || a.host === "::" ? "localhost" : a.host}:${port}/`;
-  console.log(`\n  protodeck ${VERSION}`);
+  console.log(`\n  framenv ${VERSION}`);
   console.log(`  ➜ ${url}`);
   console.log(`  serving ${relative(process.cwd(), root) || "."} · agents: ${server.agents.map((x) => x.label).join(", ") || "none"}\n`);
   if (a.open) openBrowser(url);
@@ -186,7 +186,7 @@ async function kill(portArg: string | undefined): Promise<void> {
   }
   const servers = listServers().filter((s) => s.pid !== process.pid && (port === undefined || s.port === port));
   if (!servers.length) {
-    console.log(port === undefined ? "No protodeck servers are running." : `No protodeck server is running on port ${port}.`);
+    console.log(port === undefined ? "No framenv servers are running." : `No framenv server is running on port ${port}.`);
     return;
   }
   let failed = 0;
@@ -196,7 +196,7 @@ async function kill(portArg: string | undefined): Promise<void> {
     console.log(`  ${ok ? "stopped" : "failed "} port ${s.port} (pid ${s.pid}) ${relative(process.cwd(), s.root) || s.root}`);
   }
   if (failed) {
-    console.error(`\nprotodeck: could not stop ${failed} server${failed > 1 ? "s" : ""}. Stop ${failed > 1 ? "them" : "it"} manually with \`kill -9 <pid>\`.`);
+    console.error(`\nframenv: could not stop ${failed} server${failed > 1 ? "s" : ""}. Stop ${failed > 1 ? "them" : "it"} manually with \`kill -9 <pid>\`.`);
     process.exit(1);
   }
 }

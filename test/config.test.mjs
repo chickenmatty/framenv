@@ -7,7 +7,7 @@ import { activeProviders, changeProviders, expandPath, loadConfig, parseProvider
 import { providerAgents } from "../dist/agent.js";
 
 function sandbox() {
-  const dir = mkdtempSync(join(tmpdir(), "protodeck-config-"));
+  const dir = mkdtempSync(join(tmpdir(), "framenv-config-"));
   const home = join(dir, "home");
   const project = join(dir, "project");
   mkdirSync(home);
@@ -41,7 +41,7 @@ test("the local file wins, the global one is the fallback", () => {
   assert.equal(loadConfig(project).active, null);
 
   saveProviders("global", project, [work]);
-  assert.ok(existsSync(join(home, ".protodeck", "config.json")));
+  assert.ok(existsSync(join(home, ".framenv", "config.json")));
   let cfg = loadConfig(project);
   assert.equal(cfg.active, "global");
   assert.deepEqual(activeProviders(cfg, project).map((p) => p.dir), [join(home, ".claude-work")]);
@@ -49,19 +49,19 @@ test("the local file wins, the global one is the fallback", () => {
   saveProviders("local", project, [{ name: "Alt", agent: "codex", configDir: "codex-alt" }]);
   cfg = loadConfig(project);
   assert.equal(cfg.active, "local");
-  assert.equal(cfg.local.path, join(".protodeck", "config.json"));
+  assert.equal(cfg.local.path, join(".framenv", "config.json"));
   assert.deepEqual(activeProviders(cfg, project).map((p) => [p.name, p.dir]), [["Alt", join(project, "codex-alt")]]);
 
   // Emptying the local file removes it, so the global file is used again.
   saveProviders("local", project, []);
-  assert.ok(!existsSync(join(project, ".protodeck")));
+  assert.ok(!existsSync(join(project, ".framenv")));
   assert.equal(loadConfig(project).active, "global");
 });
 
 test("saving keeps other keys and refuses to overwrite broken JSON", () => {
   const { project } = sandbox();
-  const file = join(project, ".protodeck", "config.json");
-  mkdirSync(join(project, ".protodeck"));
+  const file = join(project, ".framenv", "config.json");
+  mkdirSync(join(project, ".framenv"));
   writeFileSync(file, JSON.stringify({ other: 1 }));
   saveProviders("local", project, [work]);
   assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), { other: 1, providers: [work] });
@@ -85,7 +85,7 @@ test("providerAgents gives each provider its own id and config folder", () => {
 
 test("changeProviders applies to the current file and refuses a broken one", () => {
   const { project } = sandbox();
-  const file = join(project, ".protodeck", "config.json");
+  const file = join(project, ".framenv", "config.json");
   changeProviders("local", project, { add: work });
   // Edited elsewhere after the gallery loaded it: the next change keeps that edit.
   writeFileSync(file, JSON.stringify({ providers: [work, { name: "Side", agent: "codex", configDir: "~/.codex-side" }] }));

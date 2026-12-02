@@ -12,7 +12,7 @@ export interface ServerOptions {
   root: string; // absolute prototype folder
   port: number;
   host: string;
-  /** `agent.agents` holds the built-in agents; providers from `.protodeck/config.json` are added after them. */
+  /** `agent.agents` holds the built-in agents; providers from `.framenv/config.json` are added after them. */
   agent: AgentOptions;
   /** False with `--agent none`: chat stays off even if the config file lists providers. */
   providers?: boolean;
@@ -97,7 +97,7 @@ export function listComponents(root: string): string[] {
 function fontFace(): string {
   const face = (file: string, range: string) =>
     `@font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;` +
-    `src:url(/__protodeck/${file}?v=${VERSION}) format("woff2");unicode-range:${range}}`;
+    `src:url(/__framenv/${file}?v=${VERSION}) format("woff2");unicode-range:${range}}`;
   return (
     face("inter-latin-ext.woff2", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF") +
     face("inter-latin.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD")
@@ -173,7 +173,7 @@ export class ProtoServer {
   private refreshAgents(): ConfigState {
     const config = loadConfig(this.projectDir);
     const active = config.active ? config[config.active] : undefined;
-    if (active?.error && active.error !== this.configError) console.warn(`protodeck: ${active.error}`);
+    if (active?.error && active.error !== this.configError) console.warn(`framenv: ${active.error}`);
     this.configError = active?.error;
     const { agents, dirs } =
       this.opts.providers === false ? { agents: [], dirs: {} } : providerAgents(activeProviders(config, this.projectDir));
@@ -204,7 +204,7 @@ export class ProtoServer {
         }, 120);
       });
     } catch (e: any) {
-      console.warn(`protodeck: live reload disabled (${e.message})`);
+      console.warn(`framenv: live reload disabled (${e.message})`);
     }
   }
 
@@ -264,7 +264,7 @@ export class ProtoServer {
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = decodeURIComponent(url.pathname);
 
-    if (path.startsWith("/__protodeck/")) return this.handleInternal(req, res, path.slice(13), url);
+    if (path.startsWith("/__framenv/")) return this.handleInternal(req, res, path.slice(13), url);
 
     if (path === "/") {
       this.refreshAgents();
@@ -294,7 +294,7 @@ export class ProtoServer {
 
   private async handleInternal(req: IncomingMessage, res: ServerResponse, name: string, url: URL): Promise<void> {
     if (req.method === "POST") {
-      if (req.headers["x-protodeck-token"] !== this.token) return this.json(res, 403, { error: "Bad token" });
+      if (req.headers["x-framenv-token"] !== this.token) return this.json(res, 403, { error: "Bad token" });
       if (name === "config") {
         const body = await this.readBody(req);
         if (body.scope !== "local" && body.scope !== "global") return this.json(res, 400, { error: "scope must be local or global" });

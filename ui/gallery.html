@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>protodeck</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 fill=%22none%22%3E%3Cstyle%3E.pd-back%7Bfill:%2318181b;fill-opacity:.32%7D.pd-mid%7Bfill:%2318181b%7D.pd-front%7Bfill:%236366f1%7D%40media %28prefers-color-scheme:dark%29%7B.pd-back%7Bfill:%23f4f4f5%7D.pd-mid%7Bfill:%23f4f4f5%7D.pd-front%7Bfill:%23818cf8%7D%7D%3C/style%3E%3Cdefs%3E%3Cmask id=%22m0%22 maskUnits=%22userSpaceOnUse%22 x=%220%22 y=%220%22 width=%22100%22 height=%22100%22%3E %3Crect width=%22100%22 height=%22100%22 fill=%22%23fff%22/%3E %3Crect x=%226%22 y=%2239.61%22 width=%2233.61%22 height=%2254.39%22 rx=%227.93%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%227%22/%3E %3Crect x=%2233.19%22 y=%2239.61%22 width=%2233.61%22 height=%2220.77%22 rx=%224.9%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%227%22/%3E %3C/mask%3E %3Cmask id=%22m1%22 maskUnits=%22userSpaceOnUse%22 x=%220%22 y=%220%22 width=%22100%22 height=%22100%22%3E %3Crect width=%22100%22 height=%22100%22 fill=%22%23fff%22/%3E %3Crect x=%2233.19%22 y=%2239.61%22 width=%2233.61%22 height=%2220.77%22 rx=%224.9%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%227%22/%3E %3C/mask%3E%3C/defs%3E%3Crect x=%226%22 y=%226%22 width=%2288%22 height=%2254.39%22 rx=%2212.84%22 class=%22pd-back%22 mask=%22url%28%23m0%29%22/%3E%3Crect x=%226%22 y=%2239.61%22 width=%2233.61%22 height=%2254.39%22 rx=%227.93%22 class=%22pd-mid%22 mask=%22url%28%23m1%29%22/%3E%3Crect x=%2233.19%22 y=%2239.61%22 width=%2233.61%22 height=%2220.77%22 rx=%224.9%22 class=%22pd-front%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/__protodeck/base.css?v=%VERSION%">
-<link rel="stylesheet" href="/__protodeck/gallery.css?v=%VERSION%">
-<script>window.__protodeckGallery = %BOOT%;
+<title>framenv</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 fill=%22none%22%3E%3Cstyle%3E.f%7Bstroke:%2318181b%7D.s%7Bfill:%236366f1%7D%40media (prefers-color-scheme:dark)%7B.f%7Bstroke:%23f4f4f5%7D.s%7Bfill:%23818cf8%7D%7D%3C/style%3E%3Cpath class=%22f%22 d=%22M8 30V20A12 12 0 0 1 20 8H30M70 8H80A12 12 0 0 1 92 20V30M92 70V80A12 12 0 0 1 80 92H70M30 92H20A12 12 0 0 1 8 80V70%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3Crect class=%22s%22 x=%2233%22 y=%2225%22 width=%2234%22 height=%2250%22 rx=%228%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/__framenv/base.css?v=%VERSION%">
+<link rel="stylesheet" href="/__framenv/gallery.css?v=%VERSION%">
+<script>window.__framenvGallery = %BOOT%;
 (function () {
   var t = null;
-  try { t = JSON.parse(localStorage.getItem("protodeck:theme")); } catch (e) {}
+  try { t = JSON.parse(localStorage.getItem("framenv:theme")); } catch (e) {}
   if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", t);
-  window.__protodeckTheme = t;
+  window.__framenvTheme = t;
 })();</script>
-<script src="/__protodeck/export.js?v=%VERSION%" defer></script>
-<script src="/__protodeck/gallery.js?v=%VERSION%" defer></script>
+<script src="/__framenv/export.js?v=%VERSION%" defer></script>
+<script src="/__framenv/gallery.js?v=%VERSION%" defer></script>
 </head>
 <body>
 <header class="bar">
   <div class="brand">
-    <svg viewBox="0 0 100 100" width="20" height="20" aria-hidden="true"><defs><mask id="pd-logo-m0" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"> <rect width="100" height="100" fill="#fff"/> <rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="#000" stroke="#000" stroke-width="7"/> <rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/> </mask> <mask id="pd-logo-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"> <rect width="100" height="100" fill="#fff"/> <rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="#000" stroke="#000" stroke-width="7"/> </mask></defs><rect x="6" y="6" width="88" height="54.39" rx="12.84" fill="currentColor" fill-opacity="0.32" mask="url(#pd-logo-m0)"/><rect x="6" y="39.61" width="33.61" height="54.39" rx="7.93" fill="currentColor" mask="url(#pd-logo-m1)"/><rect x="33.19" y="39.61" width="33.61" height="20.77" rx="4.9" fill="var(--accent, #6366f1)"/></svg>
-    <span>protodeck</span>
+    <svg viewBox="0 0 100 100" width="20" height="20" aria-hidden="true"><path d="M8 30V20A12 12 0 0 1 20 8H30M70 8H80A12 12 0 0 1 92 20V30M92 70V80A12 12 0 0 1 80 92H70M30 92H20A12 12 0 0 1 8 80V70" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="33" y="25" width="34" height="50" rx="8" fill="var(--accent, #6366f1)"/></svg>
+    <span>framenv</span>
     <span class="muted" id="summary"></span>
   </div>
   <div class="pickers">
@@ -63,7 +63,7 @@
   </section>
   <div id="empty" class="empty" hidden>
     <p class="empty-title">No screens yet</p>
-    <p>Create <code id="emptyPath">protodeck/home/index.html</code> and it shows up here.</p>
+    <p>Create <code id="emptyPath">framenv/home/index.html</code> and it shows up here.</p>
   </div>
   </div>
 </main>
@@ -117,7 +117,7 @@
     <div class="menu-list" id="effortList" role="listbox" aria-label="Reasoning level"></div>
   </div>
   <section class="menu-settings" aria-label="Providers">
-    <div class="menu-head"><span>Providers</span><span class="muted">.protodeck/config.json</span></div>
+    <div class="menu-head"><span>Providers</span><span class="muted">.framenv/config.json</span></div>
     <div class="settings-body" id="providerBody"></div>
   </section>
 </div>

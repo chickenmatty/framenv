@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 /**
  * Running servers record themselves as `<pid>.json` in a small folder so that
- * `protodeck kill` can find servers an agent left running in the background.
+ * `framenv kill` can find servers an agent left running in the background.
  */
 export interface ServerInfo {
   pid: number;
@@ -16,7 +16,7 @@ export interface ServerInfo {
 }
 
 export function registryDir(): string {
-  return process.env.PROTODECK_HOME ?? join(homedir(), ".protodeck", "servers");
+  return process.env.FRAMENV_HOME ?? join(homedir(), ".framenv", "servers");
 }
 
 const file = (pid: number) => join(registryDir(), `${pid}.json`);
@@ -26,7 +26,7 @@ export function register(info: ServerInfo): () => void {
     mkdirSync(registryDir(), { recursive: true });
     writeFileSync(file(info.pid), JSON.stringify(info));
   } catch {
-    // Not being listed only means `protodeck kill` cannot find this server.
+    // Not being listed only means `framenv kill` cannot find this server.
   }
   return () => unregister(info.pid);
 }
@@ -46,12 +46,12 @@ export function isAlive(pid: number): boolean {
   }
 }
 
-/** Guards against a recycled pid: the process must still look like protodeck. */
-function looksLikeProtodeck(pid: number): boolean {
+/** Guards against a recycled pid: the process must still look like framenv. */
+function looksLikeFramenv(pid: number): boolean {
   if (process.platform === "win32") return true;
   try {
     const cmd = execFileSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    return /protodeck/i.test(cmd);
+    return /framenv/i.test(cmd);
   } catch {
     return false;
   }
@@ -70,7 +70,7 @@ export function listServers(): ServerInfo[] {
     if (!name.endsWith(".json")) continue;
     try {
       const info = JSON.parse(readFileSync(join(registryDir(), name), "utf8")) as ServerInfo;
-      if (Number.isInteger(info.pid) && info.pid > 0 && isAlive(info.pid) && looksLikeProtodeck(info.pid)) out.push(info);
+      if (Number.isInteger(info.pid) && info.pid > 0 && isAlive(info.pid) && looksLikeFramenv(info.pid)) out.push(info);
       else rmSync(join(registryDir(), name), { force: true });
     } catch {
       rmSync(join(registryDir(), name), { force: true });

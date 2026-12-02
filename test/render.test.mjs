@@ -45,21 +45,21 @@ test("renderPage wraps fragments and injects into existing heads", () => {
   assert.match(full, /<head><meta charset="utf-8">.*--color-x:red.*<title>t<\/title>/s);
 });
 
-test("renderPage sets data-protodeck-theme early and maps dark: to it", () => {
+test("renderPage sets data-framenv-theme early and maps dark: to it", () => {
   const page = renderPage("<p>hi</p>", load, { version: "1" });
-  assert.match(page, /@custom-variant dark \(&:where\(\[data-protodeck-theme=dark\]/);
-  assert.match(page, /__protodeckTheme.*setAttribute\("data-protodeck-theme",t\)/s);
-  assert.ok(page.indexOf("data-protodeck-theme\",t") < page.indexOf("client.js"));
+  assert.match(page, /@custom-variant dark \(&:where\(\[data-framenv-theme=dark\]/);
+  assert.match(page, /__framenvTheme.*setAttribute\("data-framenv-theme",t\)/s);
+  assert.ok(page.indexOf("data-framenv-theme\",t") < page.indexOf("client.js"));
 });
 
 test("splitArgs and prompt", () => {
   assert.deepEqual(splitArgs(`aider --message "{prompt}" --x 'a b'`), ["aider", "--message", "{prompt}", "--x", "a b"]);
   const p = buildPrompt(
     { message: "Make it blue", screen: "home/", device: { name: "iPhone", width: 402, height: 874 }, element: { selector: "main > a", html: "<a>x</a>", components: ["button"] } },
-    "protodeck"
+    "framenv"
   );
-  assert.match(p, /Current screen: protodeck\/home\/index\.html/);
-  assert.match(p, /component <x-button> \(protodeck\/components\/button\.html\)/);
+  assert.match(p, /Current screen: framenv\/home\/index\.html/);
+  assert.match(p, /component <x-button> \(framenv\/components\/button\.html\)/);
   assert.match(p, /Instruction:\nMake it blue$/);
 });
 
@@ -69,7 +69,7 @@ test("agent choices are checked against the discovered models", async () => {
     { id: "claude", kind: "claude", label: "Claude Code", models: [{ id: "", label: "Default", efforts: ["low", "high"] }, { id: "opus", label: "Opus", efforts: ["low", "high"] }] },
     { id: "codex", kind: "codex", label: "Codex", models: [{ id: "", label: "Default", efforts: [] }] },
   ];
-  const r = new AgentRunner({ agents, cwd: ".", protoRel: "protodeck" }, () => {});
+  const r = new AgentRunner({ agents, cwd: ".", protoRel: "framenv" }, () => {});
   const plain = ({ info, ...c }) => c;
   assert.deepEqual(plain(r.resolve(undefined)), { agent: "claude", model: "", effort: "" });
   assert.deepEqual(plain(r.resolve({ agent: "claude", model: "opus", effort: "high" })), { agent: "claude", model: "opus", effort: "high" });
@@ -84,7 +84,7 @@ test("codex models come from its local cache, listed ones only", async () => {
   const { mkdtempSync, writeFileSync } = await import("node:fs");
   const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
-  const dir = mkdtempSync(join(tmpdir(), "protodeck-codex-"));
+  const dir = mkdtempSync(join(tmpdir(), "framenv-codex-"));
   writeFileSync(
     join(dir, "models_cache.json"),
     JSON.stringify({

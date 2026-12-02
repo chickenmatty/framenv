@@ -1,6 +1,6 @@
-// Dev loop: builds protodeck, serves a dummy project from ./playground, and
+// Dev loop: builds framenv, serves a dummy project from ./playground, and
 // rebuilds + restarts the server whenever src/, ui/, skill/ or templates/ change.
-// Usage: npm run dev [-- <protodeck options>]   e.g. npm run dev -- --agent none
+// Usage: npm run dev [-- <framenv options>]   e.g. npm run dev -- --agent none
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, watch } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,7 +18,7 @@ function build() {
 
 if (!build()) process.exit(1);
 
-if (!existsSync(join(playground, "protodeck"))) {
+if (!existsSync(join(playground, "framenv"))) {
   console.log("dev: creating playground/ (gitignored dummy project)");
   spawnSync("node", [cli, "init"], { cwd: playground, stdio: "inherit" });
 }

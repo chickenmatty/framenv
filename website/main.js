@@ -10,7 +10,7 @@
     themeBtn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
   themeBtn.addEventListener("click", () => {
     root.dataset.theme = isDark() ? "light" : "dark";
-    try { localStorage.setItem("protodeck-site:theme", root.dataset.theme); } catch {}
+    try { localStorage.setItem("framenv-site:theme", root.dataset.theme); } catch {}
     syncThemeLabel();
   });
   syncThemeLabel();
