@@ -264,7 +264,7 @@ export class ProtoServer {
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = decodeURIComponent(url.pathname);
 
-    if (path.startsWith("/__framenv/")) return this.handleInternal(req, res, path.slice(13), url);
+    if (path.startsWith("/__framenv/")) return this.handleInternal(req, res, path.slice("/__framenv/".length), url);
 
     if (path === "/") {
       this.refreshAgents();
