@@ -339,3 +339,19 @@ code.mono { font-size: 0.875em; padding: 2px 4px; border-radius: 4px; background
   .tagline-text .w { opacity: 1; }
   .btn-icons > *, .btn-labels > * { transform: none !important; }
 }
+
+/* FAQ */
+.faq { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; }
+.faq-head { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.faq-list { display: grid; gap: 8px; }
+.faq-item { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.faq-q {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px; border-radius: 12px; cursor: pointer; list-style: none;
+}
+.faq-q::-webkit-details-marker { display: none; }
+.faq-q h3 { font-weight: 500; text-wrap: balance; }
+.faq-caret { flex: none; color: var(--muted); transition: transform 500ms var(--ease); }
+.faq-item[open] .faq-caret { transform: rotate(180deg); }
+.faq-a { padding: 0 16px 16px; }
+.faq-a code.mono { overflow-wrap: anywhere; }

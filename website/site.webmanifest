@@ -1,0 +1,14 @@
+{
+  "name": "framenv",
+  "short_name": "framenv",
+  "description": "Prototype every screen on every device. Design with your agent, one command, 100% locally.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#101012",
+  "theme_color": "#101012",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,24 @@
+# framenv
+
+> framenv is a prototype server for coding agents. Your agent writes plain HTML screens in a `framenv/` folder, outside the app code. framenv serves them with Tailwind, components and live reload, shows every screen side by side in MacBook, iPhone and Samsung device frames, and adds a chat bar that sends your instructions back to the agent. It runs locally and is free software under the GPL 3.0.
+
+Run `npx framenv` (or `bunx framenv`) in any project. The first run creates the `framenv/` folder, installs the skill for Claude Code and Codex, and starts the server at http://127.0.0.1:4321/. Node.js 20 or newer is required.
+
+## Docs
+
+- [Install instructions for agents](https://framenv.com/install.md): how a coding agent installs the framenv skill into a project
+- [README](https://github.com/ssebastianoo/framenv#readme): folder structure, components, gallery, chat bar, providers and CLI options
+- [The skill](https://github.com/ssebastianoo/framenv/blob/main/skill/SKILL.md): what the agent reads to build prototypes
+
+## Facts
+
+- Works with Claude Code, Codex and any CLI that takes a prompt, on the account you already have. There is no subscription and no model of its own.
+- Screens are plain HTML, one folder per screen. Components are written once in `components/` and used as `<x-name>` tags.
+- Tailwind v4 and the font ship inside the package, so it works offline. There are no runtime dependencies.
+- Screens can be exported as PNG images or self contained HTML pages.
+- The server binds to 127.0.0.1 and nothing leaves your machine except what your own agent sends.
+
+## Source
+
+- [GitHub repository](https://github.com/ssebastianoo/framenv)
+- [License](https://github.com/ssebastianoo/framenv/blob/main/LICENSE)

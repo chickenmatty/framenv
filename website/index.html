@@ -3,14 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>framenv · Design with your agent</title>
-<meta name="description" content="framenv serves your agent's HTML screens in real device frames with Tailwind, components and live reload. Design with your agent, one command, 100% locally.">
-<meta property="og:title" content="framenv">
-<meta property="og:description" content="Design with your agent, one command, 100% locally.">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
+<title>framenv: prototype UI screens with Claude Code and Codex</title>
+<meta name="description" content="framenv shows your coding agent's HTML screens in real device frames with Tailwind, components and live reload. One command, runs locally.">
+<meta name="author" content="ssebastianoo">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://framenv.com/">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f1f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="framenv">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://framenv.com/">
+<meta property="og:title" content="framenv: prototype UI screens with Claude Code and Codex">
+<meta property="og:description" content="Your agent writes plain HTML. framenv shows every screen in MacBook, iPhone and Samsung frames with Tailwind, components and live reload. One command, runs locally.">
+<meta property="og:image" content="https://framenv.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="framenv: Prototype every screen on every device. The gallery shows one screen in laptop and phone frames.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="framenv: prototype UI screens with Claude Code and Codex">
+<meta name="twitter:description" content="Your agent writes plain HTML. framenv shows every screen in real device frames. One command, runs locally.">
+<meta name="twitter:image" content="https://framenv.com/og.png">
+<meta name="twitter:image:alt" content="framenv: Prototype every screen on every device. The gallery shows one screen in laptop and phone frames.">
+
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="preload" as="image" href="assets/gallery-light.webp" type="image/webp" fetchpriority="high" media="(prefers-color-scheme: light)">
+<link rel="preload" as="image" href="assets/gallery-dark.webp" type="image/webp" fetchpriority="high" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://framenv.com/#website",
+      "url": "https://framenv.com/",
+      "name": "framenv",
+      "description": "A prototype server for coding agents. HTML screens in real device frames, with Tailwind, components and live reload.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://framenv.com/#software",
+      "name": "framenv",
+      "url": "https://framenv.com/",
+      "description": "framenv serves the HTML screens your coding agent writes, shows them side by side in MacBook, iPhone and Samsung frames with Tailwind, components and live reload, and has a chat bar that sends your instructions back to the agent.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "UI prototyping tool",
+      "operatingSystem": "macOS, Windows, Linux",
+      "softwareRequirements": "Node.js 20 or newer, or Bun",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "isAccessibleForFree": true,
+      "image": "https://framenv.com/og.png",
+      "screenshot": "https://framenv.com/assets/gallery-light.webp",
+      "codeRepository": "https://github.com/ssebastianoo/framenv",
+      "sameAs": ["https://github.com/ssebastianoo/framenv"],
+      "featureList": [
+        "Plain HTML screens, one folder per screen",
+        "Tailwind v4 and reusable components as x-name tags",
+        "Live reload across every device frame",
+        "Works with Claude Code, Codex or any CLI that takes a prompt",
+        "Element picker and chat bar that send instructions to your agent",
+        "Export screens as PNG images or standalone HTML"
+      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://framenv.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is framenv?",
+          "acceptedAnswer": { "@type": "Answer", "text": "framenv is a prototype server for coding agents. Your agent writes plain HTML screens in a framenv/ folder, outside your app code. framenv serves them with Tailwind, components and live reload, shows every screen side by side in MacBook, iPhone and Samsung device frames, and adds a chat bar that sends your instructions back to the agent." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I install framenv?",
+          "acceptedAnswer": { "@type": "Answer", "text": "There is nothing to install. Run npx framenv in any project (bunx framenv works too). The first run creates a framenv/ folder with a sample screen, installs the skill for Claude Code and Codex, and starts the server at http://127.0.0.1:4321/. You need Node.js 20 or newer, or Bun." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is framenv free? Do I need an account?",
+          "acceptedAnswer": { "@type": "Answer", "text": "framenv is free software under the GPL 3.0. There is no account, no cloud and no plan to buy. The chat bar uses the coding agent you already have, on the account you already pay for." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which coding agents work with framenv?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Claude Code and Codex work out of the box, and you can pick the agent, model and reasoning level from the chat bar. Any other CLI that takes a prompt works too, for example --agent \"aider --message {prompt}\". You can also add extra Claude Code or Codex accounts as providers." }
+        },
+        {
+          "@type": "Question",
+          "name": "Will framenv change my app code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Prototypes live in their own framenv/ folder, outside your app code, and your agent builds them as plain HTML. Your app code stays untouched." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does my code leave my machine?",
+          "acceptedAnswer": { "@type": "Answer", "text": "framenv itself runs locally and binds to 127.0.0.1. Nothing is sent anywhere except what your own coding agent sends to its provider, the same as when you use that agent in a terminal." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which device frames does framenv show?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The gallery shows each screen in MacBook, iPhone and Samsung frames side by side. You can pick other frames from the Devices menu or add your own width and height, and switch between light and dark." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I export my prototype screens?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The Export button saves screens as PNG images (one per route and device, at 1x to 3x) or as self contained HTML pages with the compiled CSS, font and images inlined. Several files are saved as one .zip." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -67,8 +178,8 @@
 
     <!-- Hero visual: the real gallery, captured from playground/ -->
     <figure class="shot" data-enter="3">
-      <img class="shot-light" src="assets/gallery-light.webp" width="2880" height="1800" alt="The framenv gallery: a Home screen shown side by side in MacBook Air, iPhone 16 Pro and Samsung Galaxy S24 frames, with the chat bar asking Claude Code to make the stats a single row on mobile.">
-      <img class="shot-dark" src="assets/gallery-dark.webp" width="2880" height="1800" alt="" aria-hidden="true">
+      <img class="shot-light" src="assets/gallery-light.webp" width="2880" height="1800" fetchpriority="high" decoding="async" alt="The framenv gallery: a Home screen shown side by side in MacBook Air, iPhone 16 Pro and Samsung Galaxy S24 frames, with the chat bar asking Claude Code to make the stats a single row on mobile.">
+      <img class="shot-dark" src="assets/gallery-dark.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="" aria-hidden="true">
     </figure>
   </section>
 
@@ -124,8 +235,8 @@
         </ul>
       </div>
       <figure class="card shot-card" data-reveal>
-        <img class="shot-light" src="assets/agents-light.webp" width="1688" height="830" loading="lazy" alt="The framenv chat bar with its agent menu open: Claude Code selected, models Default, Opus, Sonnet, Haiku and Fable, and reasoning levels from Low to Max.">
-        <img class="shot-dark" src="assets/agents-dark.webp" width="1688" height="830" loading="lazy" alt="" aria-hidden="true">
+        <img class="shot-light" src="assets/agents-light.webp" width="1688" height="830" loading="lazy" decoding="async" alt="The framenv chat bar with its agent menu open: Claude Code selected, models Default, Opus, Sonnet, Haiku and Fable, and reasoning levels from Low to Max.">
+        <img class="shot-dark" src="assets/agents-dark.webp" width="1688" height="830" loading="lazy" decoding="async" alt="" aria-hidden="true">
       </figure>
     </div>
   </section>
@@ -170,6 +281,49 @@ framenv/
     <p class="heading-2 tagline-text" id="tagline">Your agent writes plain HTML. You see every screen in real device frames, point at what looks wrong, and ask for the fix.</p>
   </section>
 
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="faq">
+      <div class="faq-head" data-reveal>
+        <p class="caption-3 eyebrow">Questions</p>
+        <h2 id="faq-title" class="heading-3">Frequently asked questions</h2>
+      </div>
+      <div class="faq-list" data-reveal>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">What is framenv?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">framenv is a prototype server for coding agents. Your agent writes plain HTML screens in a <code class="mono">framenv/</code> folder, outside your app code. framenv serves them with Tailwind, components and live reload, shows every screen side by side in MacBook, iPhone and Samsung device frames, and adds a chat bar that sends your instructions back to the agent.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">How do I install framenv?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">There is nothing to install. Run <code class="mono">npx framenv</code> in any project (<code class="mono">bunx framenv</code> works too). The first run creates a <code class="mono">framenv/</code> folder with a sample screen, installs the skill for Claude Code and Codex, and starts the server at <code class="mono">http://127.0.0.1:4321/</code>. You need Node.js 20 or newer, or Bun.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">Is framenv free? Do I need an account?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">framenv is free software under the GPL 3.0. There is no account, no cloud and no plan to buy. The chat bar uses the coding agent you already have, on the account you already pay for.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">Which coding agents work with framenv?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">Claude Code and Codex work out of the box, and you pick the agent, model and reasoning level from the chat bar. Any other CLI that takes a prompt works too, for example <code class="mono">--agent "aider --message {prompt}"</code>. You can also add extra Claude Code or Codex accounts as providers.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">Will framenv change my app code?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">No. Prototypes live in their own <code class="mono">framenv/</code> folder, outside your app code, and your agent builds them as plain HTML. Your app code stays untouched.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">Does my code leave my machine?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">framenv itself runs locally and binds to <code class="mono">127.0.0.1</code>. Nothing is sent anywhere except what your own coding agent sends to its provider, the same as when you use that agent in a terminal.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">Which device frames does framenv show?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">The gallery shows each screen in MacBook, iPhone and Samsung frames side by side. You can pick other frames from the Devices menu, add your own width and height, and switch between light and dark.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q title-3"><h3 class="title-3">Can I export my prototype screens?</h3><svg class="faq-caret" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p class="faq-a body-6 muted">Yes. The Export button saves screens as PNG images (one per route and device, at 1× to 3×) or as self contained HTML pages with the compiled CSS, font and images inlined. Several files are saved as one .zip.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="source" aria-labelledby="source-title">
     <div class="oss" data-reveal>
       <svg class="oss-logo" viewBox="0 0 100 100" width="48" height="48" aria-hidden="true"><path d="M8 30V20A12 12 0 0 1 20 8H30M70 8H80A12 12 0 0 1 92 20V30M92 70V80A12 12 0 0 1 80 92H70M30 92H20A12 12 0 0 1 8 80V70" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="33" y="25" width="34" height="50" rx="8" fill="var(--accent)"/></svg>
@@ -209,6 +363,8 @@ framenv/
     </a>
     <p class="caption-2 muted">Free software under the GPL 3.0. Runs on your machine, talks to your agent.</p>
     <div class="footer-links caption-1">
+      <a href="#faq">FAQ</a>
+      <a href="install.md">Install for agents</a>
       <a href="https://github.com/ssebastianoo/framenv#readme">Docs</a>
       <a href="https://github.com/ssebastianoo/framenv">GitHub</a>
       <a href="https://github.com/ssebastianoo/framenv/blob/main/LICENSE">License</a>
