@@ -1,6 +1,6 @@
 // HTTP server: gallery, screens, injected assets, live reload and the chat bridge.
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from "node:http";
-import { existsSync, readFileSync, readdirSync, statSync, watch, type FSWatcher } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
 import { join, resolve, sep, extname, relative } from "node:path";
 import { randomBytes } from "node:crypto";
 import { BINARY, TEXT, VERSION } from "./assets.generated.js";
@@ -250,13 +250,39 @@ export class ProtoServer {
     return renderPage(src, this.loadComponent, { version: VERSION, theme: this.theme() });
   }
 
-  private async readBody(req: IncomingMessage): Promise<any> {
+  private async readBody(req: IncomingMessage, max = 1_000_000): Promise<any> {
     let body = "";
     for await (const chunk of req) {
       body += chunk;
-      if (body.length > 1_000_000) throw new Error("Body too large");
+      if (body.length > max) throw new Error("Body too large");
     }
     return body ? JSON.parse(body) : {};
+  }
+
+  /**
+   * Checks a drawing from the gallery and writes it to `.framenv/sketches/` in the project, where the
+   * agent can open it. Keeps the newest SKETCH_KEEP files.
+   */
+  private saveSketch(s: SketchInput, screen: string | undefined): NonNullable<ChatContext["sketch"]> {
+    const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(typeof s?.image === "string" ? s.image : "");
+    if (!m) throw new Error("The sketch must be a PNG image");
+    if (s.mode !== "new" && s.mode !== "over") throw new Error("Unknown sketch mode");
+    let route: string | undefined;
+    if (s.mode === "new") {
+      route = normalizeRoute(String(s.route ?? ""));
+      if (!route) throw new Error("Use a route like settings or account/billing: letters, numbers, - and _ only");
+      if (existsSync(join(this.opts.root, route, "index.html"))) throw new Error(`/${route} already exists. Pick another route.`);
+    } else if (!screen || !listScreens(this.opts.root).some((x) => x.path === screen)) throw new Error("Pick a screen to draw over");
+    const dir = join(this.projectDir, ".framenv", "sketches");
+    mkdirSync(dir, { recursive: true });
+    const name = `sketch-${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
+    writeFileSync(join(dir, name), Buffer.from(m[1], "base64"));
+    try {
+      const old = readdirSync(dir).filter((f) => /^sketch-.*\.png$/.test(f)).sort();
+      for (const f of old.slice(0, Math.max(0, old.length - SKETCH_KEEP))) rmSync(join(dir, f), { force: true });
+    } catch {}
+    const file = relative(this.projectDir, join(dir, name)).split(sep).join("/");
+    return { file, mode: s.mode, route };
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -311,10 +337,18 @@ export class ProtoServer {
         if (!this.agent.busy) this.refreshAgents();
         if (!this.agent.agents.length) return this.json(res, 400, { error: "No agent configured. Restart with --agent claude|codex|\"<command>\"" });
         if (this.agent.busy) return this.json(res, 409, { error: "The agent is still working" });
-        const body = (await this.readBody(req)) as ChatContext & { agent?: AgentChoice };
-        if (!body.message?.trim()) return this.json(res, 400, { error: "Empty message" });
+        // Sketches carry a PNG, so chat bodies may be larger than the other POSTs.
+        const body = (await this.readBody(req, 25_000_000)) as Omit<ChatContext, "sketch"> & { agent?: AgentChoice; sketch?: SketchInput };
+        if (typeof body.message !== "string") body.message = "";
+        if (!body.message.trim() && !body.sketch) return this.json(res, 400, { error: "Empty message" });
+        const ctx: ChatContext = { ...body, sketch: undefined };
         try {
-          this.agent.run(body, body.agent);
+          if (body.sketch) ctx.sketch = this.saveSketch(body.sketch, body.screen);
+        } catch (e: any) {
+          return this.json(res, 400, { error: e.message });
+        }
+        try {
+          this.agent.run(ctx, body.agent);
         } catch (e: any) {
           return this.json(res, 400, { error: e.message });
         }
@@ -366,6 +400,7 @@ export class ProtoServer {
       case "client.js":
       case "gallery.js":
       case "export.js":
+      case "draw.js":
       case "gallery.css":
         return this.send(res, 200, MIME[extname(name)], TEXT[name], name === "tailwind.js");
       case "inter-latin.woff2":
@@ -375,6 +410,24 @@ export class ProtoServer {
         return this.send(res, 404, "text/plain", "Not found");
     }
   }
+}
+
+interface SketchInput {
+  /** PNG data URL. */
+  image: string;
+  mode: "new" | "over";
+  route?: string;
+}
+
+const SKETCH_KEEP = 20;
+
+/** "/Account/Billing" -> "account/billing/". Returns "" for anything that is not a plain, new-screen-safe route. */
+export function normalizeRoute(input: string): string {
+  const parts = input.trim().toLowerCase().replace(/\\/g, "/").split("/").filter(Boolean);
+  if (!parts.length || parts.length > 4) return "";
+  if (!parts.every((p) => /^[a-z0-9][\w-]{0,62}$/.test(p))) return "";
+  if (SKIP_DIRS.has(parts[0])) return "";
+  return parts.join("/") + "/";
 }
 
 function statSafe(p: string) {

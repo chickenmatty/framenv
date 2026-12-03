@@ -670,7 +670,10 @@
     });
   }
 
-  window.__framenvExport = { open, exportFrame };
+  /** A 1× PNG (Uint8Array) of a frame that is already loaded, e.g. a gallery frame. Used by the sketch pad. */
+  const snapshot = (frame, w, h) => renderPng(frame, w, h, 1, false);
+
+  window.__framenvExport = { open, exportFrame, snapshot };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();

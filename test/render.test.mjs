@@ -63,6 +63,30 @@ test("splitArgs and prompt", () => {
   assert.match(p, /Instruction:\nMake it blue$/);
 });
 
+test("sketch prompts point the agent at the drawing", () => {
+  const fresh = buildPrompt(
+    { message: "", device: { name: "iPhone", width: 402, height: 874 }, sketch: { file: ".framenv/sketches/a.png", mode: "new", route: "settings/" } },
+    "framenv"
+  );
+  assert.match(fresh, /\.framenv\/sketches\/a\.png/);
+  assert.match(fresh, /Create the screen at framenv\/settings\/index\.html/);
+  assert.match(fresh, /Instruction:\nBuild this screen from the sketch\.$/);
+  const over = buildPrompt({ message: "Bigger", screen: "home/", sketch: { file: "s.png", mode: "over" } }, "framenv");
+  assert.match(over, /drew over a screenshot of the current screen: s\.png/);
+  assert.match(over, /Current screen: framenv\/home\/index\.html/);
+  assert.match(over, /Instruction:\nBigger$/);
+});
+
+test("normalizeRoute only accepts plain new routes", async () => {
+  const { normalizeRoute } = await import("../dist/server.js");
+  assert.equal(normalizeRoute("Settings"), "settings/");
+  assert.equal(normalizeRoute("/account/billing/"), "account/billing/");
+  assert.equal(normalizeRoute("../etc"), "");
+  assert.equal(normalizeRoute("components"), "");
+  assert.equal(normalizeRoute("a b"), "");
+  assert.equal(normalizeRoute(""), "");
+});
+
 test("agent choices are checked against the discovered models", async () => {
   const { AgentRunner } = await import("../dist/agent.js");
   const agents = [

@@ -613,6 +613,7 @@
   const MENU_ICONS = {
     png: '<path d="M2.5 4.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6.2" r="1.1" fill="currentColor"/><path d="m3 12 3.2-3.2 2.3 2.3 1.8-1.8L13 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
     html: '<path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    draw: '<path d="M3 13l1-3.5L11 2.5l2.5 2.5-7 7L3 13Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.4"/>',
     open: '<path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
   };
 
@@ -621,38 +622,110 @@
     if (menu) menu.hidden = true;
   }
 
-  function openFrameMenu(screenPath, deviceId, x, y) {
-    const screen = screenByPath(screenPath);
-    const device = deviceById(deviceId);
-    if (!screen || !device) return;
+  /** Shows the shared context menu. entries: { icon, label, hint?, run } or "sep". */
+  function showMenu(title, entries, x, y) {
     openPicker(null);
     const menu = $("frameMenu");
     menu.textContent = "";
-    menu.appendChild(Object.assign(el("div", "menu-label"), { textContent: `${screen.title} · ${device.name}` }));
-    const item = (icon, label, hint, run) => {
+    if (title) menu.appendChild(Object.assign(el("div", "menu-label"), { textContent: title }));
+    let first = null;
+    for (const it of entries) {
+      if (it === "sep") {
+        menu.appendChild(el("div", "sep"));
+        continue;
+      }
       const b = el("button", "menu-item", { type: "button", role: "menuitem" });
-      b.innerHTML = `<svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">${MENU_ICONS[icon]}</svg><span class="name"></span>`;
-      b.querySelector(".name").textContent = label;
-      if (hint) b.appendChild(Object.assign(el("span", "hint"), { textContent: hint }));
+      b.innerHTML = `<svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">${MENU_ICONS[it.icon]}</svg><span class="name"></span>`;
+      b.querySelector(".name").textContent = it.label;
+      if (it.hint) b.appendChild(Object.assign(el("span", "hint"), { textContent: it.hint }));
       b.addEventListener("click", () => {
         closeFrameMenu();
-        run();
+        it.run();
       });
       menu.appendChild(b);
-      return b;
-    };
-    const job = (format) => () => window.__framenvExport.exportFrame({ screen, device, format, theme: currentTheme() });
-    const first = item("png", "Download PNG", `${device.w}×${device.h}`, job("png"));
-    item("html", "Download HTML", "", job("html"));
-    menu.appendChild(el("div", "sep"));
-    item("open", "Open in new tab", "", () => window.open("/" + screen.path, "_blank", "noopener"));
+      first = first || b;
+    }
     menu.hidden = false;
     // Keep the menu inside the window.
     const w = menu.offsetWidth;
     const h = menu.offsetHeight;
     menu.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px";
     menu.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
-    first.focus({ preventScroll: true });
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function openFrameMenu(screenPath, deviceId, x, y) {
+    const screen = screenByPath(screenPath);
+    const device = deviceById(deviceId);
+    if (!screen || !device) return;
+    const job = (format) => () => window.__framenvExport.exportFrame({ screen, device, format, theme: currentTheme() });
+    const entries = [];
+    if (AGENTS.length) entries.push({ icon: "draw", label: "Draw over…", hint: "", run: () => openSketch("over", screen, device) }, "sep");
+    entries.push(
+      { icon: "png", label: "Download PNG", hint: `${device.w}×${device.h}`, run: job("png") },
+      { icon: "html", label: "Download HTML", run: job("html") },
+      "sep",
+      { icon: "open", label: "Open in new tab", run: () => window.open("/" + screen.path, "_blank", "noopener") },
+    );
+    showMenu(`${screen.title} · ${device.name}`, entries, x, y);
+  }
+
+  function openCanvasMenu(x, y) {
+    if (!AGENTS.length) return;
+    showMenu("", [{ icon: "draw", label: "New screen from a drawing…", run: () => openSketch("new") }], x, y);
+  }
+
+  // ---------- sketch pad ----------
+  let modelHome = null; // where the model picker goes back to when the sketch pad closes
+
+  function openSketch(mode, screen, device) {
+    const enabled = DEVICES.filter((d) => state.enabled.has(d.id));
+    const cur = state.current && deviceById(state.current.device);
+    const dev = device || cur || enabled[0] || DEVICES[0];
+    const frame = mode === "over" ? frameFor(screen.path, dev.id) : null;
+    if (mode === "over" && !frame) return;
+    setPicking(false);
+    window.__framenvDraw.open({
+      mode,
+      devices: DEVICES,
+      device: dev,
+      screens: state.screens,
+      screen,
+      frame,
+      isBusy: () => state.busy,
+      // The pad is a modal dialog: the model picker has to live inside it to be visible and clickable.
+      mountModel: (slot, dialog) => {
+        const btn = $("modelBtn");
+        const menu = $("modelMenu");
+        modelHome = { btn: [btn.parentNode, btn.nextSibling], menu: [menu.parentNode, menu.nextSibling] };
+        slot.appendChild(btn);
+        dialog.appendChild(menu);
+      },
+      closeMenu: () => {
+        if ($("modelMenu").hidden) return false;
+        openMenu(false);
+        $("modelBtn").focus();
+        return true;
+      },
+      onClose: () => {
+        openMenu(false);
+        if (!modelHome) return;
+        modelHome.btn[0].insertBefore($("modelBtn"), modelHome.btn[1]);
+        modelHome.menu[0].insertBefore($("modelMenu"), modelHome.menu[1]);
+        modelHome = null;
+      },
+      submit: async ({ image, route, device: d, message }) => {
+        const ctx = { message, agent: picker.choice, device: { name: d.name, width: d.w, height: d.h }, sketch: { image, mode, route } };
+        if (mode === "over") ctx.screen = screen.path;
+        await api("chat", ctx);
+        if (mode === "over") setCurrent(screen.path, d.id);
+        else if (state.routes) {
+          // A route filter would hide the new screen; show it once it exists.
+          state.routes.add(route);
+          store.set("routes", [...state.routes]);
+        }
+      },
+    });
   }
 
   function initFrameMenu() {
@@ -675,9 +748,11 @@
     window.addEventListener("blur", closeFrameMenu);
     window.addEventListener("resize", closeFrameMenu);
     $("canvas").addEventListener("scroll", closeFrameMenu, { passive: true });
-    // The background has no menu of its own; don't show the browser's there either.
+    // The background's menu creates screens; Shift+right-click keeps the browser's own menu.
     $("canvas").addEventListener("contextmenu", (e) => {
-      if (!e.shiftKey && !e.target.closest("a")) e.preventDefault();
+      if (e.shiftKey || e.target.closest("a")) return;
+      e.preventDefault();
+      if (!e.target.closest("figure, .component-grid")) openCanvasMenu(e.clientX, e.clientY);
     });
   }
 
@@ -1019,6 +1094,7 @@
       $("send").hidden = busy;
       $("stop").hidden = !busy;
     }
+    if (window.__framenvDraw) window.__framenvDraw.refresh();
   }
 
   // ---------- agent and model picker ----------

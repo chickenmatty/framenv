@@ -11,6 +11,7 @@ framenv is an npm package (run with `npx`/`bunx framenv`). It serves HTML protot
 - `src/config.ts`: `.framenv/config.json` providers (extra claude/codex accounts, run with `CLAUDE_CONFIG_DIR`/`CODEX_HOME`). The project file wins over the global `~/.framenv/config.json`. The server rereads it on each gallery load and chat message.
 - `ui/`: browser code, plain JS and CSS with no build step.
   - `gallery.html`, `gallery.js` and `gallery.css` make up the gallery page.
+  - `draw.js` is the sketch pad (right-click the canvas, or "Draw over…" on a frame). It draws on a canvas, over a snapshot from `export.js` when drawing over a screen, and gallery.js sends the PNG with the chat message. The server saves it to `.framenv/sketches/` and the prompt points the agent at it.
   - `export.js` is the Export dialog. It renders screens in hidden frames, snapshots PNGs through an SVG `foreignObject`, builds standalone HTML, and writes the .zip itself (no dependencies).
   - `client.js` is injected into every screen and handles reload, scroll restore and the element picker.
   - `base.css` is the reset.

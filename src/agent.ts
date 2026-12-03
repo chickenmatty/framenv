@@ -43,6 +43,11 @@ export interface ChatContext {
   screen?: string;
   device?: { name: string; width: number; height: number };
   element?: { selector: string; html: string; components?: string[] };
+  /**
+   * A drawing from the gallery's sketch pad. `file` is the saved PNG, relative to the agent's folder.
+   * "new" asks for a new screen at `route`; "over" means the user drew on top of a screenshot of `screen`.
+   */
+  sketch?: { file: string; mode: "new" | "over"; route?: string };
 }
 
 export interface AgentOptions {
@@ -154,6 +159,22 @@ export function buildPrompt(ctx: ChatContext, protoRel: string): string {
     `Only edit files inside ${protoRel}/. The browser reloads by itself when you save.`,
     "",
   ];
+  if (ctx.sketch?.mode === "new") {
+    const route = ctx.sketch.route ?? "";
+    lines.push(
+      `The user drew a sketch of a new screen: ${ctx.sketch.file}. Open that image and look at it before you start.`,
+      `Create the screen at ${protoRel}/${route}index.html (URL /${route}). It does not exist yet.`,
+      "The sketch is a rough wireframe: read boxes, scribbles and handwritten labels as the layout and the UI elements they stand for, and keep their arrangement. Turn it into a polished screen with realistic content, give it a <title>, and reuse the existing components and theme where they fit.",
+    );
+    if (ctx.device) lines.push(`It was drawn for ${ctx.device.name} (${ctx.device.width}×${ctx.device.height} CSS px); make it responsive for the other frames too.`);
+    lines.push("", "Instruction:", ctx.message.trim() || "Build this screen from the sketch.");
+    return lines.join("\n");
+  }
+  if (ctx.sketch?.mode === "over")
+    lines.push(
+      `The user drew over a screenshot of the current screen: ${ctx.sketch.file}. Open that image and look at it before you start.`,
+      "The strokes, shapes and handwritten notes on top of the screenshot mark the changes they want (arrows point at what to change, crossed-out parts should go, new boxes are new elements). Apply them to the screen.",
+    );
   if (ctx.screen) lines.push(`Current screen: ${protoRel}/${ctx.screen}index.html (URL /${ctx.screen})`);
   if (ctx.device) lines.push(`Device frame: ${ctx.device.name} (${ctx.device.width}×${ctx.device.height} CSS px)`);
   if (ctx.element) {
@@ -164,8 +185,16 @@ export function buildPrompt(ctx: ChatContext, protoRel: string): string {
     }
     lines.push("Rendered HTML of the element (components already expanded):", "```html", ctx.element.html, "```");
   }
-  lines.push("", "Instruction:", ctx.message);
+  lines.push("", "Instruction:", ctx.message.trim() || "Apply the changes drawn in the sketch.");
   return lines.join("\n");
+}
+
+/** The line shown in the chat log for an instruction. */
+function startText(ctx: ChatContext): string {
+  const msg = ctx.message.trim();
+  if (!ctx.sketch) return msg;
+  const what = ctx.sketch.mode === "new" ? `Sketch → new screen /${ctx.sketch.route ?? ""}` : `Sketch over /${ctx.screen ?? ""}`;
+  return msg ? `${what}: ${msg}` : what;
 }
 
 type Emit = (e: AgentEvent) => void;
@@ -241,7 +270,7 @@ export class AgentRunner {
     return { agent: agent.id, model: model.id, effort, info: agent };
   }
 
-  private command(prompt: string, c: Required<AgentChoice> & { info: AgentInfo }): { cmd: string; args: string[] } {
+  private command(prompt: string, c: Required<AgentChoice> & { info: AgentInfo }, image?: string): { cmd: string; args: string[] } {
     const extra = this.opts.extraArgs ?? [];
     switch (c.info.kind) {
       case "claude": {
@@ -255,7 +284,9 @@ export class AgentRunner {
         const args = ["exec", "--json", "--full-auto", "--skip-git-repo-check"];
         if (c.model) args.push("--model", c.model);
         if (c.effort) args.push("-c", `model_reasoning_effort="${c.effort}"`);
-        return { cmd: "codex", args: [...args, ...extra, prompt] };
+        // --image takes several values, so the `=` form and `--` keep it from swallowing the prompt.
+        if (image) args.push(`--image=${image}`);
+        return { cmd: "codex", args: [...args, ...extra, "--", prompt] };
       }
       case "custom": {
         const parts = splitArgs(this.opts.command ?? "");
@@ -284,8 +315,8 @@ export class AgentRunner {
     }
     this.runningKind = c.info.kind;
     const prompt = buildPrompt(ctx, this.opts.protoRel);
-    const { cmd, args } = this.command(prompt, c);
-    this.push({ kind: "start", text: ctx.message });
+    const { cmd, args } = this.command(prompt, c, ctx.sketch?.file);
+    this.push({ kind: "start", text: startText(ctx) });
 
     const child = spawn(cmd, args, {
       cwd: this.opts.cwd,

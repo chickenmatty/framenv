@@ -100,3 +100,4 @@ Skip this when the request came from the framenv chat bar, because the user is a
 - Link screens to each other with normal links (`<a href="/checkout/">`) so flows can be clicked through.
 - Keep JavaScript minimal and inline, only for interactions that matter to the design.
 - When a request comes from the framenv chat bar, it includes the current screen, the device frame and the selected element. Edit the file that renders that element: if it comes from a component, edit the component file.
+- A chat bar request can include a hand-drawn sketch saved under `.framenv/sketches/`. Open the image before you start. A sketch of a new screen is a rough wireframe: keep its layout and turn it into a finished screen at the route given. A drawing over a screenshot marks the changes to make on that screen.
