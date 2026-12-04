@@ -32,3 +32,15 @@ test("internal /__framenv/ assets are served", async () => {
     child.kill();
   }
 });
+
+test("summarizeEdits maps changed files to screens, components and the theme", async () => {
+  const { summarizeEdits } = await import("../dist/server.js");
+  const screens = [{ path: "home/", title: "Home" }, { path: "settings/", title: "Settings" }, { path: "settings/profile/", title: "Profile" }];
+  const files = ["settings/profile/index.html", "home/logo.png", "components/header.html", "components/gone.html", "theme.css", "old/index.html"];
+  assert.deepEqual(summarizeEdits(files, screens, ["header", "tabbar"]), {
+    screens: ["home/", "settings/profile/"],
+    components: ["header"],
+    theme: true,
+  });
+  assert.deepEqual(summarizeEdits([], screens, []), { screens: [], components: [], theme: false });
+});

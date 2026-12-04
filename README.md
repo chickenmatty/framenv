@@ -48,6 +48,7 @@ Use it in a screen as `<x-card title="Plan">…</x-card>` or `<x-card />`. Attri
 - **Devices:** pick frames from the Devices menu, or add your own width and height with "Add custom size…". Custom sizes are saved in the browser.
 - **View:** show or hide the components section (hidden by default) and switch between same-height and true relative frame sizes.
 - **Export:** the Export button at the top right saves screens as PNG images (one per route and device, at 1×–3×, optionally full page height) or as self-contained HTML pages (one per route, with the compiled CSS, font and images inlined). Routes and devices start from what the canvas shows. Several files are saved as one .zip.
+- **Copy prompt for your app:** the copy button next to Export builds a prompt for the agent that works on your real app. It lists the prototype files to bring over and asks for the same design built with the app's own code. Screens, components and the theme edited since framenv started are picked by default, and the badge counts them.
 - **Light and dark:** the button at the top right switches the gallery and the previews. Screens follow it through Tailwind's `dark:` variant (a `data-framenv-theme` attribute on `<html>`). Screens that use `dark:` classes also get the native dark color scheme for form controls and scrollbars.
 
 ## Chat bar
