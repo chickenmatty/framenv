@@ -83,6 +83,36 @@ export function listScreens(root: string): Screen[] {
   return out;
 }
 
+export interface Edited {
+  screens: string[];
+  components: string[];
+  theme: boolean;
+}
+
+/**
+ * Sorts changed files (relative to the prototype folder) into the screens, components and theme they
+ * belong to. A file counts for the deepest screen folder that holds it; things that no longer exist are dropped.
+ */
+export function summarizeEdits(files: Iterable<string>, screens: Screen[], components: string[]): Edited {
+  const byDepth = [...screens].sort((a, b) => b.path.length - a.path.length);
+  const out = { screens: new Set<string>(), components: new Set<string>(), theme: false };
+  for (const f of files) {
+    if (f === "theme.css") out.theme = true;
+    else if (f.startsWith("components/")) {
+      const name = f.slice("components/".length).replace(/\.html$/, "");
+      if (components.includes(name)) out.components.add(name);
+    } else {
+      const s = byDepth.find((x) => f.startsWith(x.path));
+      if (s) out.screens.add(s.path);
+    }
+  }
+  return {
+    screens: screens.map((s) => s.path).filter((p) => out.screens.has(p)),
+    components: components.filter((c) => out.components.has(c)),
+    theme: out.theme,
+  };
+}
+
 export function listComponents(root: string): string[] {
   try {
     return readdirSync(join(root, "components"))
@@ -114,6 +144,8 @@ export class ProtoServer {
   private agent: AgentRunner;
   private changeTimer: NodeJS.Timeout | null = null;
   private changed = new Set<string>();
+  /** Every prototype file changed since the server started, for the hand-off prompt. */
+  private edited = new Set<string>();
   private baseAgents: AgentInfo[];
   private configError: string | undefined;
   port: number;
@@ -200,7 +232,15 @@ export class ProtoServer {
         this.changeTimer = setTimeout(() => {
           const files = [...this.changed];
           this.changed.clear();
-          this.broadcast("change", { files, screens: listScreens(this.opts.root), components: listComponents(this.opts.root) });
+          for (const f of files) this.edited.add(f);
+          const screens = listScreens(this.opts.root);
+          const components = listComponents(this.opts.root);
+          this.broadcast("change", {
+            files,
+            screens,
+            components,
+            edited: summarizeEdits(this.edited, screens, components),
+          });
         }, 120);
       });
     } catch (e: any) {
@@ -380,13 +420,17 @@ export class ProtoServer {
       }
       case "config":
         return this.json(res, 200, this.configPayload(this.refreshAgents()));
-      case "state":
+      case "state": {
+        const screens = listScreens(this.opts.root);
+        const components = listComponents(this.opts.root);
         return this.json(res, 200, {
-          screens: listScreens(this.opts.root),
-          components: listComponents(this.opts.root),
+          screens,
+          components,
+          edited: summarizeEdits(this.edited, screens, components),
           agent: { busy: this.agent.busy, history: this.agent.history as AgentEvent[] },
           root: relative(process.cwd(), this.opts.root) || ".",
         });
+      }
       case "component": {
         const c = url.searchParams.get("name") ?? "";
         const src = this.loadComponent(c);
