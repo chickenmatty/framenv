@@ -70,6 +70,9 @@
     selection: null, // { screen, device, selector, html, components }
     picking: false,
     busy: false,
+    starter: false, // no screens yet, or only the untouched starter home screen
+    app: false, // the project folder looks like an existing app
+    root: "framenv",
     frames: new Map(), // iframe -> { screen, device, figure }
   };
 
@@ -790,8 +793,10 @@
       const data = JSON.parse(e.data);
       state.screens = data.screens;
       state.components = data.components;
+      state.starter = !!data.starter;
       renderScreens(false);
       renderComponents();
+      renderSuggest();
       reloadFor(data.files);
     });
     es.addEventListener("agent", (e) => onAgent(JSON.parse(e.data)));
@@ -1095,6 +1100,7 @@
       $("stop").hidden = !busy;
     }
     if (window.__framenvDraw) window.__framenvDraw.refresh();
+    renderSuggest();
   }
 
   // ---------- agent and model picker ----------
@@ -1547,6 +1553,9 @@
     const data = await fetch("/__framenv/state").then((r) => r.json());
     state.screens = data.screens;
     state.components = data.components;
+    state.starter = !!data.starter;
+    state.app = !!data.app;
+    state.root = data.root;
     $("emptyPath").textContent = `${data.root}/home/index.html`;
     renderScreens(false);
     renderComponents();
@@ -1556,6 +1565,34 @@
       $("log").scrollTop = $("log").scrollHeight;
     }
     setBusy(data.agent.busy);
+    renderSuggest();
+  }
+
+  // ---------- import suggestion ----------
+  // A fresh prototype inside an existing app opens on a blank screen, so offer a prompt that brings the app's screens in.
+  const importPrompt = () =>
+    `Look at the existing app in this project and recreate its main screens as framenv prototypes in ${state.root}/. ` +
+    `Make one folder per screen with an index.html, put shared parts like headers, nav bars and tab bars in ${state.root}/components/, ` +
+    `and copy the app's colors, fonts and spacing into ${state.root}/theme.css. Match the current UI closely, with realistic sample content. ` +
+    `Replace the blank starter home screen. Don't change the app's code.`;
+
+  function renderSuggest() {
+    $("suggest").hidden = !(AGENTS.length && state.app && state.starter && !store.get("importDismissed", false) && !state.busy && !$("log").childElementCount);
+  }
+
+  function initSuggest() {
+    $("suggestUse").addEventListener("click", () => {
+      const input = $("input");
+      input.value = importPrompt();
+      autosize();
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      $("suggest").hidden = true;
+    });
+    $("suggestClose").addEventListener("click", () => {
+      store.set("importDismissed", true);
+      $("suggest").hidden = true;
+    });
   }
 
   function init() {
@@ -1582,6 +1619,7 @@
       $("modelBtn").hidden = true;
     } else {
       initPicker();
+      initSuggest();
       $("composer").addEventListener("submit", (e) => {
         e.preventDefault();
         send();
