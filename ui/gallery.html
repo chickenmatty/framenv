@@ -49,6 +49,10 @@
       <svg class="sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <svg class="moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
     </button>
+    <div class="picker">
+      <button type="button" class="picker-btn tool-btn" id="handoffBtn" aria-haspopup="true" aria-expanded="false" aria-controls="handoffMenu" title="Copy a prompt that builds these screens in your app" aria-label="Copy prompt for your app"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10.5h-.4A1.1 1.1 0 0 1 2 9.4V3.1C2 2.5 2.5 2 3.1 2h6.3c.6 0 1.1.5 1.1 1.1v.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="tool-badge" id="handoffBadge" hidden></span></button>
+      <div class="picker-menu picker-menu-end handoff-menu" id="handoffMenu" role="menu" aria-label="Copy prompt for your app" hidden></div>
+    </div>
     <button type="button" class="picker-btn tool-btn" id="exportBtn" aria-haspopup="dialog" title="Export screens as HTML or PNG" aria-label="Export"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 11v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </header>

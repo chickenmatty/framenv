@@ -70,6 +70,8 @@
     selection: null, // { screen, device, selector, html, components }
     picking: false,
     busy: false,
+    edited: { screens: [], components: [], theme: false }, // prototype files changed since the server started
+    handoff: null, // keys picked in the hand-off menu ("s:<path>", "c:<name>", "theme"); null = the default pick
     starter: false, // no screens yet, or only the untouched starter home screen
     app: false, // the project folder looks like an existing app
     root: "framenv",
@@ -452,13 +454,117 @@
     menu.appendChild(menuItem("True relative size", "", !state.sameHeight, () => setScale(false), "menuitemradio"));
   }
 
+  // ---------- hand-off prompt ----------
+  // Copies a prompt for the agent that works on the real app, pointing it at the prototype files to bring over.
+  const editedKeys = () => [
+    ...state.edited.screens.map((p) => "s:" + p),
+    ...state.edited.components.map((c) => "c:" + c),
+    ...(state.edited.theme ? ["theme"] : []),
+  ];
+  function handoffPick() {
+    if (state.handoff) return state.handoff;
+    const edited = editedKeys();
+    return new Set(edited.length ? edited : state.screens.map((s) => "s:" + s.path));
+  }
+
+  function handoffPrompt(pick) {
+    const root = state.root;
+    const screens = state.screens.filter((s) => pick.has("s:" + s.path));
+    const comps = state.components.filter((c) => pick.has("c:" + c));
+    const out = [
+      `Update this app to match the design prototype in ${root}/. The prototype is plain HTML styled with Tailwind; ` +
+        `<x-name> tags in it are components defined in ${root}/components/name.html.`,
+    ];
+    if (screens.length) out.push("", "Screens:", ...screens.map((s) => `- ${root}/${s.path}index.html (${s.title})`));
+    if (comps.length) out.push("", "Components:", ...comps.map((c) => `- ${root}/components/${c}.html`));
+    if (pick.has("theme")) out.push("", `Design tokens: ${root}/theme.css`);
+    out.push(
+      "",
+      "Read these files, find the matching screens and components in the app, and change them to look and lay out the same. " +
+        "Build it with the app's own framework, components and styles rather than copying the prototype's HTML. " +
+        "Keep the app's real data, state and behavior; where the prototype shows something the app can't do yet, list it instead of faking it. " +
+        `Don't edit anything in ${root}/.`,
+    );
+    return out.join("\n");
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // The clipboard API needs a secure context, which a LAN address (--host 0.0.0.0) isn't.
+      const t = Object.assign(document.createElement("textarea"), { value: text });
+      t.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(t);
+      t.select();
+      const ok = document.execCommand("copy");
+      t.remove();
+      return ok;
+    }
+  }
+
+  function renderHandoffMenu() {
+    const n = editedKeys().length;
+    const badge = $("handoffBadge");
+    badge.hidden = !n;
+    badge.textContent = String(n);
+    $("handoffBtn").title = n
+      ? `Copy a prompt that builds your ${n} edited item${n === 1 ? "" : "s"} in the app`
+      : "Copy a prompt that builds these screens in your app";
+
+    const menu = $("handoffMenu");
+    if (menu.hidden) return;
+    const pick = handoffPick();
+    const edited = new Set(editedKeys());
+    menu.textContent = "";
+    const intro = el("div", "menu-intro");
+    intro.innerHTML = "<b>Copy prompt for your app</b>";
+    intro.appendChild(document.createTextNode("Paste it into the agent that works on your app. It points at these files and asks for the same design in the app's own code."));
+    menu.appendChild(intro);
+    const toggle = (key) => {
+      const next = new Set(pick);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      state.handoff = next;
+      renderHandoffMenu();
+    };
+    const item = (label, key, hint) => {
+      const b = menuItem(label, edited.has(key) ? "edited" : hint, pick.has(key), () => toggle(key));
+      if (edited.has(key)) b.querySelector(".hint").classList.add("edited");
+      menu.appendChild(b);
+    };
+    if (state.screens.length) {
+      menu.appendChild(el("div", "sep"));
+      menu.appendChild(Object.assign(el("div", "menu-label"), { textContent: "Screens" }));
+      for (const s of state.screens) item(s.title, "s:" + s.path, "/" + s.path);
+    }
+    if (state.components.length) {
+      menu.appendChild(Object.assign(el("div", "menu-label"), { textContent: "Components" }));
+      for (const c of state.components) item(c, "c:" + c, "");
+    }
+    menu.appendChild(Object.assign(el("div", "menu-label"), { textContent: "Design tokens" }));
+    item("Theme", "theme", "theme.css");
+    menu.appendChild(el("div", "sep"));
+    const foot = el("div", "handoff-foot");
+    const go = Object.assign(el("button", "btn primary", { type: "button" }), { textContent: "Copy prompt", disabled: !pick.size });
+    const done = el("span", "done");
+    go.addEventListener("click", async () => {
+      const ok = await copyText(handoffPrompt(pick));
+      done.textContent = ok ? "Copied" : "Couldn't copy";
+    });
+    foot.append(go, done);
+    menu.appendChild(foot);
+  }
+
   function renderPickers() {
     renderRoutesMenu();
     renderDevicesMenu();
     renderSettingsMenu();
+    renderHandoffMenu();
   }
 
-  const PICKERS = ["routes", "devices", "settings"];
+  const PICKERS = ["routes", "devices", "settings", "handoff"];
   function openPicker(id) {
     if (id !== "devices" && state.addingDevice) {
       state.addingDevice = false;
@@ -468,6 +574,10 @@
       const open = p === id;
       $(p + "Menu").hidden = !open;
       $(p + "Btn").setAttribute("aria-expanded", String(open));
+    }
+    if (id === "handoff") {
+      state.handoff = null; // each open starts from what was edited
+      renderHandoffMenu();
     }
   }
 
@@ -581,6 +691,7 @@
           post(frame, { type: "framenv:highlight", selector: state.selection.selector });
         break;
       case "framenv:focus":
+        collapseLog();
         setCurrent(info.screen, info.device);
         break;
       case "framenv:picked":
@@ -793,6 +904,7 @@
       const data = JSON.parse(e.data);
       state.screens = data.screens;
       state.components = data.components;
+      if (data.edited) state.edited = data.edited;
       state.starter = !!data.starter;
       renderScreens(false);
       renderComponents();
@@ -872,6 +984,7 @@
   function zoomTo(size, x, y) {
     size = clampSize(size);
     if (size === state.size) return;
+    collapseLog();
     const canvas = $("canvas");
     const cr = canvas.getBoundingClientRect();
     if (x == null) {
@@ -999,6 +1112,7 @@
       canvas.classList.toggle("can-pan", on);
     };
     canvas.addEventListener("pointerdown", (e) => {
+      collapseLog();
       const onBackground = !e.target.closest("figure, .component-card, a, button, .screen-head, .empty");
       // Middle-click on a link still opens it in a new tab.
       const middle = e.button === 1 && !e.target.closest("a");
@@ -1076,6 +1190,10 @@
   function setLogOpen(open) {
     $("log").hidden = !open;
     $("toggleLog").setAttribute("aria-expanded", String(open));
+  }
+  /** Clicking or zooming the canvas tucks the agent history away. */
+  function collapseLog() {
+    if ($("log") && !$("log").hidden) setLogOpen(false);
   }
 
   function addLog(ev, scroll = true) {
@@ -1553,6 +1671,7 @@
     const data = await fetch("/__framenv/state").then((r) => r.json());
     state.screens = data.screens;
     state.components = data.components;
+    if (data.edited) state.edited = data.edited;
     state.starter = !!data.starter;
     state.app = !!data.app;
     state.root = data.root;
