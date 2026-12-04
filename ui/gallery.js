@@ -578,6 +578,7 @@
           post(frame, { type: "framenv:highlight", selector: state.selection.selector });
         break;
       case "framenv:focus":
+        collapseLog();
         setCurrent(info.screen, info.device);
         break;
       case "framenv:picked":
@@ -867,6 +868,7 @@
   function zoomTo(size, x, y) {
     size = clampSize(size);
     if (size === state.size) return;
+    collapseLog();
     const canvas = $("canvas");
     const cr = canvas.getBoundingClientRect();
     if (x == null) {
@@ -994,6 +996,7 @@
       canvas.classList.toggle("can-pan", on);
     };
     canvas.addEventListener("pointerdown", (e) => {
+      collapseLog();
       const onBackground = !e.target.closest("figure, .component-card, a, button, .screen-head, .empty");
       // Middle-click on a link still opens it in a new tab.
       const middle = e.button === 1 && !e.target.closest("a");
@@ -1071,6 +1074,10 @@
   function setLogOpen(open) {
     $("log").hidden = !open;
     $("toggleLog").setAttribute("aria-expanded", String(open));
+  }
+  /** Clicking or zooming the canvas tucks the agent history away. */
+  function collapseLog() {
+    if ($("log") && !$("log").hidden) setLogOpen(false);
   }
 
   function addLog(ev, scroll = true) {
